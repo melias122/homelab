@@ -94,6 +94,24 @@ in
       reverse_proxy http://100.98.141.25:8971
     '';
 
+    virtualHosts."financie.elias.sx".extraConfig = ''
+      tls ${certDir}/fullchain.pem ${certDir}/key.pem
+
+      @denied not remote_ip 100.64.0.0/10 192.168.1.0/24
+      abort @denied
+
+      reverse_proxy http://100.98.141.25:54444
+    '';
+
+    virtualHosts."financie-import.elias.sx".extraConfig = ''
+      tls ${certDir}/fullchain.pem ${certDir}/key.pem
+
+      @denied not remote_ip 100.64.0.0/10 192.168.1.0/24
+      abort @denied
+
+      reverse_proxy http://100.98.141.25:54445
+    '';
+
     # Tailnet only, no LAN: grafana allows anonymous viewing.
     virtualHosts."grafana.elias.sx".extraConfig = ''
       tls ${certDir}/fullchain.pem ${certDir}/key.pem

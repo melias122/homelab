@@ -17,6 +17,11 @@ in
   "hc-ping-url.age".publicKeys = users ++ [ server ];
   "unpoller-pass.age".publicKeys = users ++ [ server ];
   "hass-prometheus-token.age".publicKeys = users ++ [ server ];
+  "firefly-app-key.age".publicKeys = users ++ [ server ];
+  "firefly-importer-token.age".publicKeys = users ++ [ server ];
+  "bank-mail-imap.age".publicKeys = users ++ [ server ];
+  "bank-mail-user.age".publicKeys = users ++ [ server ];
+  "tatra-pdf-password.age".publicKeys = users ++ [ server ];
   "paradox-password.age".publicKeys = users ++ [ server ];
   "hass-secrets.age".publicKeys = users ++ [ server ];
   "postfix-sasl.age".publicKeys = users ++ [ server router router-home ];

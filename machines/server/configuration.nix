@@ -13,6 +13,7 @@
       ./apcupsd.nix
       ./avahi.nix
       ./caddy.nix
+      ./firefly.nix
       ./frigate.nix
       ./home-assistant.nix
       ./iot.nix
@@ -68,7 +69,7 @@
 
   # Write-heavy state on the nvme mirror, off the single root SSD (74 % endurance
   # used 2026-10). Datasets are imperative: `zfs create -o mountpoint=legacy`,
-  # recordsize=16K for the hass/unifi DBs. Legacy mounts so journal flush and the
+  # recordsize=16K for the hass/unifi/firefly DBs. Legacy mounts so journal flush and the
   # units using these paths wait for them; nofail keeps the host reachable if nvme
   # won't import, x-systemd.before restores the ordering nofail drops. Not all of
   # /var/log: NixOS mounts that in initrd, pulling the nvme import into stage 1.
@@ -83,6 +84,8 @@
     "/var/cache" = nvme "cache";
     "/var/lib/hass" = nvme "hass";
     "/var/lib/unifi" = nvme "unifi";
+    # SQLite rollback journal: GBs written and 1–20 s fsync per API PUT on the SSD.
+    "/var/lib/firefly-iii" = nvme "firefly-iii";
   };
 
   networking = {

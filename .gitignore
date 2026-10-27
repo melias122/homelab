@@ -1,3 +1,6 @@
+# Nested private repo (remote on the server only), see AGENTS.md
+/private/
+
 # Nix build outputs
 result
 result-*

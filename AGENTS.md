@@ -12,6 +12,7 @@ roles/common.nix   imported by every host: agenix, users/root SSH keys, timezone
                    base packages, nix GC, system.autoUpgrade (nixos-26.11)
 services/          host-agnostic modules (openssh, tailscale, node-exporter, postfix, …)
 secrets/           agenix *.age + secrets.nix recipient manifest
+private/           gitignored nested repo, remote only on the server (laptop-only private data)
 shelly/            scripts running on Shelly devices, deployed with shelly/deploy.sh
 users/, home/      melias122 desktop/home-manager bits (used by box / MacBook-Air)
 ```

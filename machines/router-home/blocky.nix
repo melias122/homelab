@@ -41,6 +41,8 @@
       # Split-DNS: LAN clients without tailscale can't reach these over the
       # public record (-> tailnet IP), so send them to the server's LAN IP.
       customDNS.mapping = {
+        "financie.elias.sx" = "192.168.1.45";
+        "financie-import.elias.sx" = "192.168.1.45";
         "frigate.elias.sx" = "192.168.1.45";
         "timemachine.elias.sx" = "192.168.1.45";
         "unifi.elias.sx" = "192.168.1.45";

@@ -15,17 +15,17 @@ flake-update-boot-box:
 deploy-all: deploy-server deploy-router-home deploy-router
 
 deploy-server:
-	rsync -avh --exclude={'.git','flake*','*oddin*','work-*'} --delete-excluded . root@server:/etc/nixos --delete
+	rsync -avh --exclude={'.git','flake*','*oddin*','work-*','/private'} --delete-excluded . root@server:/etc/nixos --delete
 	ssh root@server -C "ln -sf /etc/nixos/machines/server/configuration.nix /etc/nixos && \
 nixos-rebuild switch"
 
 deploy-router:
-	rsync -avh --exclude={'.git','flake*','*oddin*','work-*'} --delete-excluded . root@router:/etc/nixos --delete
+	rsync -avh --exclude={'.git','flake*','*oddin*','work-*','/private'} --delete-excluded . root@router:/etc/nixos --delete
 	ssh root@router -C "ln -sf /etc/nixos/machines/router/configuration.nix /etc/nixos/ && \
 nixos-rebuild boot"
 
 deploy-router-home:
-	rsync -avh --exclude={'.git','flake*','*oddin*','work-*'} --delete-excluded . root@router-home:/etc/nixos --delete
+	rsync -avh --exclude={'.git','flake*','*oddin*','work-*','/private'} --delete-excluded . root@router-home:/etc/nixos --delete
 	ssh root@router-home -C "ln -sf /etc/nixos/machines/router-home/configuration.nix /etc/nixos/ && \
 nixos-rebuild boot"
 
@@ -42,8 +42,9 @@ deploy-shelly-zaluzie:
 set-shelly-auth:
 	./shelly/set-auth.sh
 
+# name=<x> edits secrets/<x>.age, name=private/<x> the private repo's.
 edit-secret:
-	cd secrets && nix run github:ryantm/agenix/0.15.0 -- -e $(name).age -i ~/.ssh/id_ed25519
+	cd $(if $(findstring /,$(name)),$(dir $(name)),secrets) && nix run github:ryantm/agenix/0.15.0 -- -e $(notdir $(name)).age -i ~/.ssh/id_ed25519
 
 rekey-secrets:
-	cd secrets && nix run github:ryantm/agenix/0.15.0 -- --rekey -i ~/.ssh/id_ed25519
+	for d in secrets private; do [ ! -d $$d ] || (cd $$d && nix run github:ryantm/agenix/0.15.0 -- --rekey -i ~/.ssh/id_ed25519) || exit 1; done
