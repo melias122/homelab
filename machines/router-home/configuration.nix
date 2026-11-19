@@ -113,6 +113,10 @@
   };
 
   services.tailscale.useRoutingFeatures = "server";
+  # UniFi APs + box (Paseo). New routes need approval in the admin console.
+  services.tailscale.extraSetFlags = [
+    "--advertise-routes=192.168.1.10/32,192.168.1.11/32,192.168.1.12/32,192.168.1.13/32,192.168.1.100/32"
+  ];
 
   # WAN and tailnet: without them the router cannot be fixed remotely.
   upgrade.healthCheck = ''

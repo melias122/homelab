@@ -1,4 +1,4 @@
-{ config, pkgs, unstable, agents, ... }:
+{ config, lib, pkgs, unstable, agents, ... }:
 
 {
   imports = [
@@ -29,6 +29,8 @@
     natscli
     kodi
     libreoffice
+    agents.paseo
+    agents.paseo-desktop
     agents.pi
     # unstable: 26.05 has 2.70.0 which depends on EOL nodejs-slim-20 (insecure,
     # not in binary cache -> compiles nodejs locally); 3.6.0 does not
@@ -150,6 +152,36 @@
       enableDefaultConfig = false;
     };
   };
+
+  # No password: box firewall admits 6767 only from router-home (personal-tailnet subnet route, SNAT).
+  # graphical-session: GNOME has imported PATH / SSH_AUTH_SOCK into the user manager by then.
+  systemd.user.services.paseo = {
+    Unit = {
+      Description = "Paseo daemon";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${agents.paseo}/bin/paseo daemon run";
+      Environment = [
+        "PASEO_LISTEN=0.0.0.0:6767"
+        "PASEO_HOSTNAMES=.ts.net,box"
+      ];
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # Desktop app must not start its own daemon (it would take 6767 from the service above).
+  # Patched, not home.file: the app rewrites this file via rename, replacing any symlink.
+  home.activation.paseoDesktopSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f=${config.xdg.configHome}/Paseo/desktop-settings.json
+    mkdir -p "$(dirname "$f")"
+    [ -s "$f" ] || echo '{"version":1}' > "$f"
+    # legacyRendererSettingsImported: otherwise the app may merge old renderer settings over the flag.
+    ${pkgs.jq}/bin/jq '.settings.daemon.manageBuiltInDaemon = false
+      | .migrations.legacyRendererSettingsImported = true' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  '';
 
   programs.home-manager.enable = true;
   home.username = "melias122";
