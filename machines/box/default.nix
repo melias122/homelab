@@ -86,11 +86,6 @@
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome = {
     enable = true;
-    # 4K monitor scaling.
-    extraGSettingsOverrides = ''
-      [org.gnome.mutter]
-      experimental-features=['scale-monitor-framebuffer']
-      '';
   };
 
   environment.systemPackages = with pkgs; [

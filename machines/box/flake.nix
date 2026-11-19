@@ -2,9 +2,9 @@
   description = "NixOS configuration for box machine";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # No nixpkgs follows: keeps their CI-tested pin and cache.numtide.com hits.
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -14,10 +14,7 @@
     system = "x86_64-linux";
 
     # Shared by the pkgs below and the NixOS module system, which builds its own pkgs.
-    permittedInsecurePackages = [
-      "beekeeper-studio-6.1.1"
-      "electron-41.10.6"
-    ];
+    permittedInsecurePackages = [ ];
 
     pkgs = import nixpkgs {
       inherit system;

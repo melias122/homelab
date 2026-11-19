@@ -9,14 +9,12 @@
   home.packages = with pkgs; [
     appimage-run
     awscli2
-    # unstable: 26.05 has 5.3.4 marked insecure
-    unstable.beekeeper-studio
+    beekeeper-studio
     bruno
-    unstable.codex
     curl
     docker-compose
     editorconfig-core-c
-    emacs30
+    emacs
     firefox
     gcc
     gh
@@ -38,7 +36,6 @@
     ripgrep
     thunderbird
     vlc
-    vscode
     wl-clipboard # tailscale systray clipboard actions on Wayland
     xarchiver
     zip unzip
