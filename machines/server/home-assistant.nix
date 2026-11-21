@@ -6,7 +6,7 @@ let
   # move starts the blind's timer and the automations leave it alone while it
   # runs; the timer expires on its own, so a forgotten override can't disable
   # the automation for good.
-  # Tilt works because all five Shellys have slat control calibrated.
+  # Tilt works because all seven Shellys have slat control calibrated.
   blinds = [
     # East window, morning sun on the desk and monitor: slats to 75 % once the
     # sun is up (50 % was too dark), raised for daylight when the direct sun no
@@ -21,6 +21,8 @@ let
     { key = "zaluzie_obyvacka_fix"; cover = "cover.zaluzia_obyvacka_fix"; label = "Žalúzie obývačka fix"; }
     { key = "zaluzie_detska_prizemie_fix"; cover = "cover.zaluzia_detska_prizemie_fix"; label = "Žalúzie detská prízemie fix"; }
     { key = "zaluzie_detska_prizemie_zahrada"; cover = "cover.zaluzia_detska_prizemie_zahrada"; label = "Žalúzie detská prízemie záhrada"; }
+    { key = "zaluzie_chodba_poschodie_fix"; cover = "cover.zaluzia_chodba_poschodie_fix"; label = "Žalúzie chodba poschodie fix"; }
+    { key = "zaluzie_chodba_poschodie_balkon"; cover = "cover.zaluzia_chodba_poschodie_balkon"; label = "Žalúzie chodba poschodie balkón"; }
   ];
 
   manualDurationOf = b: b.manualDuration or "02:00:00";
@@ -519,6 +521,32 @@ let
         data = {
           title = "Rekuperácia";
           message = "Filtre sú zanesené na {{ states('sensor.rekuperacia_filter_clogging') }} % — skontroluj predfilter v potrubí, potom F7/G5. Po výmene spusti kalibráciu.";
+        };
+      }
+    ];
+  };
+
+  # Wall buttons on detached inputs (shelly/zaluzia-detached.js): with the
+  # script down the watchdog falls back to native mode, so the buttons still
+  # work but without the double tap. Either way the script needs fixing.
+  zaluzieSkriptNotify = {
+    id = "zaluzie_notifikacia_skript";
+    alias = "Žalúzie: notifikácia — skript tlačidla nebeží";
+    triggers = [
+      {
+        trigger = "state";
+        entity_id = [ "switch.zaluzia_pracovna_zaluzia_detached" "switch.zaluzia_pracovna_zaluzia_strazca" ];
+        to = "off";
+        # A deploy stops the scripts for a few seconds.
+        "for" = "00:02:00";
+      }
+    ];
+    actions = [
+      {
+        action = "notify.mobile_app_iphone_16_m";
+        data = {
+          title = "Žalúzie";
+          message = "{{ trigger.to_state.name }} nebeží — tlačidlo ide v núdzovom režime bez dvojkliku. make deploy-shelly-zaluzie";
         };
       }
     ];
@@ -1063,6 +1091,7 @@ in
         rekuWinterNight
         rekuFilterNotify
         rekuFaultNotify
+        zaluzieSkriptNotify
         schodyOrientacne
         zvoncekRingNotify
         zvoncekNotifyAction

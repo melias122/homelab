@@ -36,6 +36,9 @@ flake-switch-MacBook-Air:
 deploy-shelly-pracovna:
 	./shelly/deploy.sh
 
+deploy-shelly-zaluzie:
+	./shelly/zaluzia-doraz.sh
+
 set-shelly-auth:
 	./shelly/set-auth.sh
 
