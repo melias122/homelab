@@ -544,6 +544,29 @@ let
     ];
   };
 
+  # On at the blinds' dusk elevation, but not tied to the covers: turning it off
+  # by hand holds until the next evening.
+  schodyOrientacne = {
+    id = "svetlo_schody_orientacne_zotmenie_polnoc";
+    alias = "Orientačné svetlo schody: zapnúť po zotmení, vypnúť o polnoci";
+    triggers = [
+      { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = duskElevation; id = "zotmenie"; }
+      { trigger = "time"; at = "00:00:00"; id = "polnoc"; }
+    ];
+    actions = [{
+      choose = [
+        {
+          conditions = [{ condition = "trigger"; id = "zotmenie"; }];
+          sequence = [{ action = "switch.turn_on"; target.entity_id = "switch.svetlo_schody_orientacne"; }];
+        }
+        {
+          conditions = [{ condition = "trigger"; id = "polnoc"; }];
+          sequence = [{ action = "switch.turn_off"; target.entity_id = "switch.svetlo_schody_orientacne"; }];
+        }
+      ];
+    }];
+  };
+
   # The integration polls the EZVIZ cloud every 15 s (no local push), so the
   # notification lands 0–15 s after the chime. The snapshot camera holds the
   # last alarm picture, at that moment the ring itself; the companion app
@@ -1040,6 +1063,7 @@ in
         rekuWinterNight
         rekuFilterNotify
         rekuFaultNotify
+        schodyOrientacne
         zvoncekRingNotify
         zvoncekNotifyAction
         alarmTriggeredNotify

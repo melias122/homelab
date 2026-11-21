@@ -14,7 +14,7 @@ sha256() { openssl dgst -sha256 | awk '{print $NF}'; }
 shelly_auth() {
   local challenge
   challenge=$(ssh root@server "curl -si -m 10 http://$1/rpc/Shelly.GetStatus" |
-    tr -d '\r' | grep -i '^WWW-Authenticate:')
+    tr -d '\r' | grep -i '^WWW-Authenticate:' || true)
   REALM=$(printf '%s' "$challenge" | sed -n 's/.*realm="\([^"]*\)".*/\1/p')
   NONCE=$(printf '%s' "$challenge" | sed -n 's/.*nonce="\([^"]*\)".*/\1/p')
   HA1=$(printf '%s' "admin:$REALM:$2" | sha256)
