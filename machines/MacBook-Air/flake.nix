@@ -68,6 +68,7 @@
                   "google-chrome"
                   "insomnia"
                   "opencode-desktop"
+                  "paseo"
                   "redis-insight"
                   "tailscale-app"
                   "the-unarchiver"
