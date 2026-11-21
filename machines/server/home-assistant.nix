@@ -284,15 +284,18 @@ let
 
   mkShadeSun = b: {
     id = "${b.key}_tienenie_slnko";
-    alias = "${b.label}: po východe slnka privrieť lamely na ${toString b.shade.tilt} %";
+    alias = "${b.label}: pri slnku privrieť lamely na ${toString b.shade.tilt} %";
     triggers = [
       { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = shadeElevation; }
+      { trigger = "state"; entity_id = "binary_sensor.slnko_vychod"; to = "on"; }
       # Sampling: in summer the sun is already up when the morning tilt runs.
       { trigger = "time_pattern"; minutes = "/5"; }
     ];
     conditions = [
       (manualIdle b)
       { condition = "time"; before = "${b.shade.raiseAt}:00"; }
+      # Overcast: nothing to shade from.
+      { condition = "state"; entity_id = "binary_sensor.slnko_vychod"; state = "on"; }
       { condition = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = shadeElevation; }
       # Only from open slats, so the sampling doesn't re-tilt every 5 min
       # (each move closes the slats fully first). A set to 50 reads back as 51.
@@ -1072,6 +1075,19 @@ in
           state_class = "measurement";
           state = "{{ states('sensor.fotovoltika_vykon_pv1') | float(0) + states('sensor.fotovoltika_vykon_pv2') | float(0) }}";
           availability = "{{ has_value('sensor.fotovoltika_vykon_pv1') and has_value('sensor.fotovoltika_vykon_pv2') }}";
+        }];
+        # Direct sun on the east side. PV2 faces east: in direct sun it makes
+        # 3-4x PV1 in the morning, under cloud (diffuse light) both are equal,
+        # whatever the season. Needs export on (since 2026-10-23); under zero
+        # export PV followed the house load.
+        binary_sensor = [{
+          name = "Slnko východ";
+          unique_id = "slnko_vychod";
+          state = "{% set pv1 = states('sensor.fotovoltika_vykon_pv1') | float(0) %}{% set pv2 = states('sensor.fotovoltika_vykon_pv2') | float(0) %}{{ pv2 > 1.5 * pv1 and pv2 - pv1 > 300 }}";
+          availability = "{{ has_value('sensor.fotovoltika_vykon_pv1') and has_value('sensor.fotovoltika_vykon_pv2') }}";
+          # Each tilt re-references the slats, so no reacting to a single gap in the clouds.
+          delay_on = "00:02:00";
+          delay_off = "00:05:00";
         }];
       }];
 
