@@ -21,6 +21,8 @@ in {
   programs.go = {
     enable = true;
     package = unstable.go;
+    # One shared build cache; agents otherwise each spawn their own /tmp/gocache-*.
+    env.GOCACHE = "${config.xdg.cacheHome}/go-build";
   };
 
   home.sessionPath = [
