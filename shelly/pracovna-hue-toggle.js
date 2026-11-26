@@ -6,6 +6,7 @@
 let BRIDGE = "192.168.1.60";
 let KEY = "__HUE_KEY__"; // baked in by shelly/deploy.sh
 let GROUP = "81"; // Hue room: Pracovna
+let SMART_SCENE = "7f4dc906-e867-4da3-aa89-d9a798226eee"; // "Natural light": colour/brightness by time of day
 let TIMEOUT = 3;
 let HOLD_MS = 400;
 let RAMP = 40; // 100 ms units
@@ -29,6 +30,24 @@ function put(body, cb) {
   );
 }
 
+// Smart scenes exist only in the v2 API (HTTPS, self-signed bridge cert).
+function sceneOn(cb) {
+  Shelly.call(
+    "HTTP.Request",
+    {
+      method: "PUT",
+      url: "https://" + BRIDGE + "/clip/v2/resource/smart_scene/" + SMART_SCENE,
+      headers: { "hue-application-key": KEY },
+      body: JSON.stringify({ recall: { action: "activate" } }),
+      timeout: TIMEOUT,
+      ssl_ca: "*",
+    },
+    function (r, e) {
+      cb(e === 0 && r !== null && r.code === 200);
+    }
+  );
+}
+
 function relayToggle() {
   Shelly.call("Switch.Toggle", { id: 0 });
 }
@@ -40,8 +59,19 @@ function tapToggle() {
       return;
     }
     let anyOn = JSON.parse(res.body).state.any_on;
-    put({ on: !anyOn }, function (ok) {
-      if (!ok) relayToggle();
+    if (anyOn) {
+      put({ on: false }, function (ok) {
+        if (!ok) relayToggle();
+      });
+      return;
+    }
+    // HTTPS costs ~0.85 s on the Shelly: light up at once, the scene follows.
+    put({ on: true }, function (ok) {
+      if (!ok) {
+        relayToggle();
+        return;
+      }
+      sceneOn(function () {});
     });
   });
 }
