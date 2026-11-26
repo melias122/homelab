@@ -575,24 +575,45 @@ let
     ];
   };
 
-  # On at the blinds' dusk elevation, but not tied to the covers: turning it off
-  # by hand holds until the next evening.
+  # Dusk–midnight and 05:00 until the blinds' morning tilt (later of dawn and
+  # `morningAt`, as in mkMorning), but not tied to the covers: turning it off by
+  # hand holds until the next switch moment.
   schodyOrientacne = {
     id = "svetlo_schody_orientacne_zotmenie_polnoc";
-    alias = "Orientačné svetlo schody: zapnúť po zotmení, vypnúť o polnoci";
+    alias = "Orientačné svetlo schody: po zotmení do polnoci, od 5:00 do svitania";
     triggers = [
       { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = duskElevation; id = "zotmenie"; }
       { trigger = "time"; at = "00:00:00"; id = "polnoc"; }
+      { trigger = "time"; at = "05:00:00"; id = "rano"; }
+      { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = dawnElevation; id = "svitanie"; }
+      { trigger = "template"; value_template = "{{ now().strftime('%H:%M') == ${morningAt} }}"; id = "svitanie"; }
     ];
     actions = [{
       choose = [
         {
           conditions = [{ condition = "trigger"; id = "zotmenie"; }];
-          sequence = [{ action = "switch.turn_on"; target.entity_id = "switch.svetlo_schody_orientacne"; }];
+          sequence = [{ action = "light.turn_on"; target.entity_id = "light.svetlo_schody_orientacne"; }];
         }
         {
           conditions = [{ condition = "trigger"; id = "polnoc"; }];
-          sequence = [{ action = "switch.turn_off"; target.entity_id = "switch.svetlo_schody_orientacne"; }];
+          sequence = [{ action = "light.turn_off"; target.entity_id = "light.svetlo_schody_orientacne"; }];
+        }
+        # Summer: already past dawn at 05:00, stays off.
+        {
+          conditions = [
+            { condition = "trigger"; id = "rano"; }
+            { condition = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = dawnElevation; }
+          ];
+          sequence = [{ action = "light.turn_on"; target.entity_id = "light.svetlo_schody_orientacne"; }];
+        }
+        # Only the later of the two moments passes, as in mkMorning.
+        {
+          conditions = [
+            { condition = "trigger"; id = "svitanie"; }
+            { condition = "template"; value_template = "{{ now().strftime('%H:%M') >= ${morningAt} }}"; }
+            { condition = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = dawnElevation; }
+          ];
+          sequence = [{ action = "light.turn_off"; target.entity_id = "light.svetlo_schody_orientacne"; }];
         }
       ];
     }];
