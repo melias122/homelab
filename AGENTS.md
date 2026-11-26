@@ -41,11 +41,23 @@ over SSH. Consequences worth remembering:
 - `make deploy-all` = server + both routers.
 - Hosts also self-upgrade via `system.autoUpgrade`, so an unrelated channel bump can be the
   reason a build suddenly fails (e.g. the Caddy plugin vendor hash in `machines/server/caddy.nix`).
+- `services/upgrade.nix` (server + routers): the nightly upgrade switches live unless
+  kernel/systemd/pppd changed; those wait for the weekly reboot (`upgrade.rebootAt`). A
+  generation that fails `upgrade.healthCheck` within 10 min of boot is rolled back, recorded
+  in `/var/lib/upgrade/bad` and `nixos-upgrade` fails until the channel moves on.
+- `make deploy-*` builds from root's `nix-channel` checkout, which autoUpgrade never updates →
+  run `ssh root@<host> nix-channel --update` first, or the deploy silently downgrades (Nextcloud
+  then refuses and serves 503). Recovery: `systemctl start nixos-upgrade`.
+- `switch-to-configuration` exit 4 = a unit failed, the switch still happened (`systemctl --failed`).
+  "Half-switched" autoUpgrade (dozens of units inactive at the same second, slow systemd reexec):
+  `systemd-run --wait --pipe /run/current-system/bin/switch-to-configuration switch`.
+- A server deploy restarts unifi and php-fpm: SwitchTrunkFlapping on all ports at once is that,
+  and long-running Firefly/HA API jobs die with 502 — don't overlap them.
 
 ### Networking
 
 - Home LAN `192.168.1.0/24`, gateway `router-home` = `192.168.1.1`, DHCP pool `.100–.250`,
-  static leases (switches, APs, cams, printer, Hue bridge `.60`, Shellys `.70–.78`,
+  static leases (switches, APs, cams, printer, Hue bridge `.60`, Shellys `.69–.79`,
   server `.45`) in `machines/router-home/dhcpd4.nix`. Second site is `192.168.2.0/24`.
 - Tailnet `robin-shark.ts.net`; server = `100.98.141.25`. `firewall.enable = false` on server
   and routers, so services are kept private by *binding to the tailnet IP* (HA, Grafana,
@@ -68,6 +80,102 @@ over SSH. Consequences worth remembering:
   integrations usually just need an entry in `extraComponents`.
 - Backups: `restic.local` → `/backup/restic` daily, `restic.b2` → Backblaze monthly. Both
   cover `/pool` + state outside it git can't restore (`/var/lib/hass`, `samba`, `caddy`).
+- Repo and dashboard text describe what is applied (offsets, pins, workarounds), never
+  "checked, nothing to change" results.
+- The repo is public: no personal data (finance, people, phone MACs, home coordinates).
+
+## Operating notes
+
+Prefer the `ops` subagent (Sonnet, `.claude/agents/ops.md`) for checks with a clear goal,
+watching scripts/jobs and other routine ops work (Prometheus queries, journal/`systemctl`
+checks, read-only API probes).
+
+### Access
+
+- Claude's shell on the Mac has no macOS "Local Network" permission: only the gateway
+  `192.168.1.1` and tailnet IPs are reachable. Never conclude a LAN host is down from a local
+  ping — probe from `ssh root@router-home` or `ssh root@server`.
+- `ssh root@router` (second site) is Tailscale SSH in check mode: it prints a login link only
+  the user can approve.
+- Switches: `ssh -J root@100.98.141.25 melias122@192.168.1.{2,3}` (`.2` = US24PRO2, `.3` =
+  USPM16P PoE). BusyBox, logs in UTC; `mca-dump` gives per-port link-down counters, STP, MACs.
+  `.2` changed its host key in 08/2026 — verify `SHA256:L8zJ…` with a scratch `UserKnownHostsFile`.
+- Server has no python3 in PATH (jq yes): use `nix-shell -p …`. HA's python: `/root/hapy`;
+  `/root/hapy /root/ws.py '<json>'…` runs HA websocket commands with the owner token in
+  `/run/agenix/hass-prometheus-token` (the token never leaves the server). Prefer it over
+  stop → edit `.storage` → start. Large `.storage` rewrites and API deletes get blocked by the
+  auto-mode classifier — give the user a script to run instead.
+- Never ask for or accept the user's passwords, cookies or tokens; they log in themselves
+  (e.g. mastertherm.online in the browser pane).
+- Long HTTP jobs from the Mac over the tailnet can hang half-open — run them on the server.
+- agenix: non-TTY `agenix -e` ignores `EDITOR` and reads plaintext from stdin (pipe it in);
+  `agenix -d` must run with cwd `secrets/`.
+- Third site `router-ubytovna` (192.168.3.0/24) is an EdgeRouter X with EdgeOS, not in this
+  repo: `ssh melias122@100.113.41.170` (tailnet), `sudo tailscale`, Tailscale persisted in
+  `/config/tailscale` + a post-config.d hook. Always `commit-confirm` → `confirm` → `save`.
+  BusyBox `timeout` needs `-t`; use python for port scans.
+
+### Server
+
+- Root SSD (single 128 GB, worn): write-heavy state goes to an `nvme/<x>` dataset with a
+  `mountpoint=legacy` `fileSystems` entry (as journal, hass, unifi, cache, prometheus, firefly).
+- ZFS: `pool` = 2× 4 TB mirror + NVMe special vdev (metadata, near-empty by design), `nvme` =
+  NVMe mirror, `backup` = restic spinner, `frigate` = recordings only, not backed up. Don't
+  suggest special-vdev rewrites, L2ARC, SLOG or RAM for ARC.
+- `net.ipv4.ip_nonlocal_bind = 1` lets tailnet-bound services start before tailscale0.
+- BMC power-restore policy is `always-on` on server and both routers (`ipmitool chassis status`).
+- Tailscale: never advertise home-LAN IPs from router-home — the server accepts routes and would
+  reach its own LAN through the tailnet (broke UniFi adoption). Remote APs adopt via L3 inform
+  through Caddy's `http://unifi.elias.sx` vhost.
+- UniFi: sites `nr0fr55c` = home, `default` = second site, `zq31p3wr` = ubytovňa. API: cookie
+  login (read-only `unpoller` user), take `_id` from the API, not mongosh; alerts live in
+  `POST /v2/api/site/<site>/system-log/all`. "WiFi Impersonation" from ap-zahrada (2nd site) is
+  harmless. Mongo = pinned 8.0 LTS binary; stay on LTS.
+- "WAN" latency/loss alerts that hit everything at once can be the inter-switch LAG (DAC) —
+  check the switch logs. Frigate "camera offline": check `frigate.capture` worker RSS (leaks
+  after mass RTSP drops, container capped at 6g) and the PoE port; outdoor cams fail on
+  RJ45 contact, reseat.
+- Dahua cams ship with static `192.168.1.108`, DHCP off: configure one at a time.
+  Gree klimas re-use their last IP at boot → after an outage, power-cycle the breaker.
+
+### Home Assistant and devices
+
+- Blinds: one `blinds` list in `home-assistant.nix` drives sunset/morning/manual-override.
+  Manual override = `timer.<key>_manual`; a change with `context.parent_id` none is human.
+- Away conditions use explicit `state: not_home` per person, never the `zone.home` count.
+- Nix sorts automation `variables` keys alphabetically → variables that reference each other break.
+- HA recorder: sqlite `/var/lib/hass/home-assistant_v2.db`; `core.restore_state` and traces
+  are only flushed on shutdown.
+- Shelly: `shelly/rpc.sh` (digest auth built by hand — `curl --digest` fails; run under bash,
+  not zsh). Cloud is off on all Shellys. A move with no HA context and empty local schedules =
+  a Shelly-app scene. Gen3 fw 2.0.0 locked out HA with auth throttling → keep ≥ 2.0.1.
+- Critical paths (pracovňa light button, Hue) use reserved IPs, not DNS; HA is not in the path.
+- New BLE sensors: confirm BTHome discovery; the scanner runs on Shelly `.75` (`ble_scanner_mode`).
+- `ezviz_hp7` carries local patches (relogin, alarm-newer, analyzeduration): dry-run them on
+  every pin bump, drop when upstream merges them. Unlock dead + "No authentication token
+  available" in the log → restart HA. Doorbell firmware can't be downgraded — don't update it blindly.
+- Alarm (PAI, `podman-paradox`): its ESP stays on VLAN 30 with no gateway — never move it to the
+  LAN. After work on the panel box check `binary_sensor.senzor_technicka_sabotaz` is off.
+  New installer code → `make edit-secret` + deploy + `systemctl restart podman-paradox`.
+- EcoWater (`ecowater_cloud`): pick region `us` in the config flow.
+- Komfovent C6 (`.119`): HA is the only Modbus client — don't add a second one.
+- Mastertherm pGDx (`.86:502`, no auth, read-only — writes revert): `A_n` → PDU `n+1` (×10),
+  `D_n` → `501+n`, `I_n` → `997+n`; values refresh every 20 s. Labels in
+  `machines/server/mastertherm-registers.md`. Probe from the server with `mbpoll`. Settings
+  change only on the pGDx/cloud. The ubytovňa heat pump uses the same metric names → filter
+  `job="mastertherm"` in ad-hoc PromQL. A one-sample `aux_heater_2` (D7) at a DHW start is a
+  known heater pulse, not bivalent operation.
+- Deye inverter: Modbus via Waveshare `.88:502`, slave 1, FC03 (grid power + = import); the
+  logger `.87` has no local Modbus. Keep TOU slot SOC above Batt Low, else it hunts at the floor.
+  Pack SOH/cycles (≥ 0x2710) are not readable over RS485.
+- TÚV circulation: the schedule lives on the Shelly (`shelly/cerpadlo-tuv-schedule.sh`) plus a
+  stop script (`shelly/cerpadlo-tuv-stop.js`); HA only cuts runs when nobody is home.
+
+### Decided — don't re-propose
+
+TÚV circulation windows or motion-triggered runs (comfort wins), spot tariff / battery
+arbitrage, a second battery, router as a VM on the server, swapping rack switches, DIY fans on
+the Deye, a wired WC room probe for the heat pump (control stays on the pGDx).
 
 ## Naming Conventions — Home Assistant
 
