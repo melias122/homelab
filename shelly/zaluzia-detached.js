@@ -1,31 +1,45 @@
-// Detached inputs, so a tap doesn't move the blind before we know what it is:
-//   hold          moves after TAP_MS while held (fine slat steps)
+// Detached inputs, the script decides what a press does.
+// Blind at the bottom:
+//   hold          turns the slats while held (up stops once fully open)
+//   hold HOLD_MS+ raise/lower to the end
+// Anywhere else:
+//   hold          moves after TAP_MS while held
 //   hold HOLD_MS+ keeps going to the end after release
+// Both:
 //   double tap    to the end in that direction
-//   any press while moving stops it
+//   press while travelling stops it
 // Detached is only on while this script runs: it switches the inputs over at
 // start, and on any error (or an event it doesn't understand) it switches them
 // back to native dual mode and stops. zaluzia-strazca.js does the same if this
 // script isn't running at all.
 
-// Shorter press = tap, longer = hold. Measured taps are 120-200 ms; every
-// hold waits this long, so keep it tight.
+// Shorter press = tap, longer = hold. Measured taps are 120-200 ms; away from
+// the bottom every hold waits this long, so keep it tight.
 let TAP_MS = 200;
-// The second press of a double tap may be longer: nothing moves meanwhile.
-let SECOND_TAP_MS = 400;
 let GAP_MS = 500; // longest pause between the two taps
-let HOLD_MS = 2000;
+let HOLD_MS = 2500;
+// Turning the slats moves current_pos too (full turn ~4-5 %), so "at the
+// bottom" is anything up to here.
+let BOTTOM_POS = 5;
+// Full slat turn plus the ~200 ms the Gen2 motor needs to start.
+let SLAT_MS = Shelly.getComponentConfig("cover:0").slat.open_time * 1000 + 200;
 
 // Same mapping the firmware uses in dual mode: input 0 opens unless swapped.
 let swap = Shelly.getComponentConfig("cover:0").swap_inputs;
 let pressedAt = [null, null];
-let holdTimer = [null, null];
-let moving = [false, false]; // started by this input's hold
-let ignore = [false, false]; // press that stopped a run: its release does nothing
-let tapEnd = [null, null];
+let timer = [null, null];
+let slatTimer = [null, null];
+// What the current press is doing: "slat", "travel" (to the end, keeps going),
+// "wait" (not a hold yet), "move" (moving while held), "ignore".
+let mode = [null, null];
+let tapEnd = [null, null]; // release time of a first tap
 
-function method(id) {
-  return (id === 0) !== swap ? "Cover.Open" : "Cover.Close";
+function isOpen(id) {
+  return (id === 0) !== swap;
+}
+
+function travel(id) {
+  Shelly.call(isOpen(id) ? "Cover.Open" : "Cover.Close", { id: 0 });
 }
 
 function fallback(why) {
@@ -36,46 +50,75 @@ function fallback(why) {
 }
 
 function press(id, now) {
-  let st = Shelly.getComponentStatus("cover:0").state;
-  if (st === "opening" || st === "closing") {
+  let st = Shelly.getComponentStatus("cover:0");
+  let second = tapEnd[id] !== null && now - tapEnd[id] <= GAP_MS;
+  tapEnd[id] = null;
+  if (second) {
+    // The first tap may still be turning the slats: this overrides it.
+    mode[id] = "ignore";
+    travel(id);
+    return;
+  }
+  // Closing at 0 is a slat release still running to the end stop (see
+  // release()): a press there turns the slats, it doesn't just stop.
+  let settling = st.state === "closing" && st.current_pos === 0;
+  if ((st.state === "opening" || st.state === "closing") && !settling) {
     Shelly.call("Cover.Stop", { id: 0 });
-    ignore[id] = true;
-    tapEnd[id] = null;
+    mode[id] = "ignore";
     return;
   }
   pressedAt[id] = now;
-  let second = tapEnd[id] !== null && now - tapEnd[id] <= GAP_MS;
-  holdTimer[id] = Timer.set(second ? SECOND_TAP_MS : TAP_MS, false, function () {
-    holdTimer[id] = null;
-    moving[id] = true;
-    Shelly.call(method(id), { id: 0 });
-  });
+  if (st.current_pos <= BOTTOM_POS) {
+    mode[id] = "slat";
+    travel(id);
+    // Down needs no stop: the bottom is closer than a full slat turn.
+    if (isOpen(id)) {
+      slatTimer[id] = Timer.set(SLAT_MS, false, function () {
+        slatTimer[id] = null;
+        Shelly.call("Cover.Stop", { id: 0 });
+      });
+    }
+    timer[id] = Timer.set(HOLD_MS, false, function () {
+      timer[id] = null;
+      mode[id] = "travel";
+      travel(id);
+    });
+  } else {
+    mode[id] = "wait";
+    timer[id] = Timer.set(TAP_MS, false, function () {
+      timer[id] = null;
+      mode[id] = "move";
+      travel(id);
+    });
+  }
 }
 
 function release(id, now) {
-  if (ignore[id]) {
-    ignore[id] = false;
-    return;
+  let m = mode[id];
+  mode[id] = null;
+  if (timer[id] !== null) {
+    Timer.clear(timer[id]);
+    timer[id] = null;
   }
-  if (pressedAt[id] === null) return;
+  if (slatTimer[id] !== null) {
+    Timer.clear(slatTimer[id]);
+    slatTimer[id] = null;
+  }
+  if (m === null || m === "ignore" || m === "travel") return;
   let held = now - pressedAt[id];
   pressedAt[id] = null;
-  if (holdTimer[id] !== null) {
-    Timer.clear(holdTimer[id]);
-    holdTimer[id] = null;
-  }
-  if (moving[id]) {
-    moving[id] = false;
-    tapEnd[id] = null;
+  if (m === "slat") {
+    // Already at 0 going down: let it reach the end stop, or it stays
+    // "stopped" instead of "closed" (HA shows it open).
+    if (isOpen(id) || Shelly.getComponentStatus("cover:0").current_pos > 0) {
+      Shelly.call("Cover.Stop", { id: 0 });
+    }
+    if (held <= TAP_MS) tapEnd[id] = now;
+  } else if (m === "move") {
     // Cover.Open/Close runs to the end by itself; a short hold stops here.
     if (held < HOLD_MS) Shelly.call("Cover.Stop", { id: 0 });
-    return;
-  }
-  if (tapEnd[id] !== null && now - tapEnd[id] - held <= GAP_MS) {
-    tapEnd[id] = null;
-    Shelly.call(method(id), { id: 0 });
   } else {
-    tapEnd[id] = now;
+    tapEnd[id] = now; // "wait": released before anything moved
   }
 }
 
