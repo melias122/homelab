@@ -575,28 +575,48 @@ let
     ];
   };
 
+  # The outdoor plug is a switch, hence homeassistant.turn_on/off.
+  schodyOrientacneTargets = [ "light.svetlo_schody_orientacne" "switch.zasuvka_vonku_osvetlenie" ];
+
   # Dusk–midnight and 05:00 until the blinds' morning tilt (later of dawn and
   # `morningAt`, as in mkMorning), but not tied to the covers: turning it off by
   # hand holds until the next switch moment.
   schodyOrientacne = {
     id = "svetlo_schody_orientacne_zotmenie_polnoc";
-    alias = "Orientačné svetlo schody: po zotmení do polnoci, od 5:00 do svitania";
+    alias = "Orientačné svetlo schody a vonkajšie osvetlenie: po zotmení do polnoci, schody aj od 5:00 do svitania";
     triggers = [
       { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = duskElevation; id = "zotmenie"; }
       { trigger = "time"; at = "00:00:00"; id = "polnoc"; }
       { trigger = "time"; at = "05:00:00"; id = "rano"; }
       { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = dawnElevation; id = "svitanie"; }
       { trigger = "template"; value_template = "{{ now().strftime('%H:%M') == ${morningAt} }}"; id = "svitanie"; }
+      # Back from a power cut: set the state the schedule would have.
+      { trigger = "state"; entity_id = schodyOrientacneTargets; from = "unavailable"; id = "obnova"; }
     ];
     actions = [{
       choose = [
+        # Approximation: in summer a return between 05:00 and morningAt lights it
+        # until morningAt, although the 05:00 branch would have kept it off.
+        {
+          conditions = [{ condition = "trigger"; id = "obnova"; }];
+          sequence = [{
+            action = ''
+              {%- set e = state_attr('sun.sun', 'elevation') | float(0) %}
+              {%- set t = now().strftime('%H:%M') %}
+              {%- set evening = t >= '12:00' and e < ${toString duskElevation} %}
+              {%- set morning = trigger.entity_id.startswith('light.') and '05:00' <= t < '12:00'
+                    and (e < ${toString dawnElevation} or t < ${morningAt}) -%}
+              homeassistant.turn_{{ 'on' if evening or morning else 'off' }}'';
+            target.entity_id = "{{ trigger.entity_id }}";
+          }];
+        }
         {
           conditions = [{ condition = "trigger"; id = "zotmenie"; }];
-          sequence = [{ action = "light.turn_on"; target.entity_id = "light.svetlo_schody_orientacne"; }];
+          sequence = [{ action = "homeassistant.turn_on"; target.entity_id = schodyOrientacneTargets; }];
         }
         {
           conditions = [{ condition = "trigger"; id = "polnoc"; }];
-          sequence = [{ action = "light.turn_off"; target.entity_id = "light.svetlo_schody_orientacne"; }];
+          sequence = [{ action = "homeassistant.turn_off"; target.entity_id = schodyOrientacneTargets; }];
         }
         # Summer: already past dawn at 05:00, stays off.
         {
@@ -604,6 +624,7 @@ let
             { condition = "trigger"; id = "rano"; }
             { condition = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = dawnElevation; }
           ];
+          # Stairs only: the outdoor lighting has no morning run.
           sequence = [{ action = "light.turn_on"; target.entity_id = "light.svetlo_schody_orientacne"; }];
         }
         # Only the later of the two moments passes, as in mkMorning.
@@ -613,7 +634,7 @@ let
             { condition = "template"; value_template = "{{ now().strftime('%H:%M') >= ${morningAt} }}"; }
             { condition = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = dawnElevation; }
           ];
-          sequence = [{ action = "light.turn_off"; target.entity_id = "light.svetlo_schody_orientacne"; }];
+          sequence = [{ action = "homeassistant.turn_off"; target.entity_id = schodyOrientacneTargets; }];
         }
       ];
     }];
