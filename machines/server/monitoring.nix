@@ -273,6 +273,12 @@ in
         };
         scrape_interval = "30s";
         static_configs = [{ targets = [ "100.98.141.25:9602" ]; }];
+        # Heating circuit 1 is off at home; its detail series only matter at ubytovna.
+        metric_relabel_configs = [{
+          source_labels = [ "__name__" "sensor" ];
+          regex = "mastertherm_hc1_mixing_valve_percent;.*|mastertherm_temperature_celsius;hc1_(water_actual|room_.*|curve_.*)";
+          action = "drop";
+        }];
       }
       {
         # Same pGDx map, the W/W unit at ubytovna: WiFi on the LAN there, reached via

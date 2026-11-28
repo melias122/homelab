@@ -187,12 +187,68 @@ modules:
         dataType: int16
         metricType: gauge
         factor: 0.1
-      # Heating circuit 1 (hc1) is off here, no room thermostat, no name. The cloud
-      # map's A_90 "hc1 water temp" mirrors A_77 (suction) on this unit, so it is out.
+      # Heating circuit 1 (mixed): off at home (A_90 mirrors A_77 suction there, the new
+      # series are dropped in monitoring.nix), live at ubytovna with its own probe and room sensor. The pGDx main-panel curve screen edits
+      # this curve, not A_37/A_38. A_96 = hc1 curve - room compensation (max A_327).
       - name: mastertherm_temperature_celsius
         help: Temperature sensor (A_n / 10)
         labels: { sensor: hc1_water_requested }   # A_96
         address: 300097
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_water_actual }      # A_90
+        address: 300091
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_room_requested }    # A_215
+        address: 300216
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_room_actual }       # A_216
+        address: 300217
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_curve_outside_a }   # A_101
+        address: 300102
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_curve_outside_b }   # A_102
+        address: 300103
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_curve_water_a }     # A_106
+        address: 300107
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_temperature_celsius
+        help: Temperature sensor (A_n / 10)
+        labels: { sensor: hc1_curve_water_b }     # A_107
+        address: 300108
+        dataType: int16
+        metricType: gauge
+        factor: 0.1
+      - name: mastertherm_hc1_mixing_valve_percent
+        help: HC1 mixing valve servo position (A_20 / 10)
+        address: 300021
         dataType: int16
         metricType: gauge
         factor: 0.1
