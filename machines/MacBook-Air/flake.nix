@@ -67,6 +67,7 @@
                   "emacs-app"
                   "google-chrome"
                   "insomnia"
+                  "moonlight"
                   "opencode-desktop"
                   "paseo"
                   "redis-insight"
