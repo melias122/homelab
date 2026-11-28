@@ -1983,6 +1983,310 @@
         "colorMode": "value",
         "textMode": "value_and_name"
       }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Okruh 1 – voda a ventil",
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Zmiešavaný okruh 1: vlastné čidlo vody (A90), cieľ (A96 = krivka okruhu 1 − kompenzácia izbou, max A327) a zmiešavač (A20, pravá os). Doma je okruh vypnutý a A90 kopíruje sanie.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_water_actual\"}",
+          "legendFormat": "okruh 1 voda"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_water_requested\"}",
+          "legendFormat": "okruh 1 požadovaná"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "legendFormat": "okruh 1 krivka",
+          "expr": "scalar(mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_water_a\"}) + (scalar(mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_water_b\"}) - scalar(mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_water_a\"})) * (scalar(mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_outside_a\"}) - mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"outside_curve\"}) / (scalar(mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_outside_a\"}) - scalar(mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_outside_b\"}))"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"water_actual\"}",
+          "legendFormat": "voda do TČ (spiatočka)"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "legendFormat": "zmiešavač (%)",
+          "expr": "mastertherm_hc1_mixing_valve_percent{job=\"mastertherm-ubytovna\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "krivka|.*požadovaná"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "zmiešavač (%)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Body kriviek",
+      "gridPos": {
+        "x": 12,
+        "y": 61,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Voda v bodoch A (+20 °C vonku) a B (−15 °C vonku): hlavný okruh A37/A38, okruh 1 A106/A107. Displej pGDx v hlavnom paneli nastavuje okruh 1.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"curve_water_a\"}",
+          "legendFormat": "hlavný A"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"curve_water_b\"}",
+          "legendFormat": "hlavný B"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_water_a\"}",
+          "legendFormat": "okruh 1 A"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_curve_water_b\"}",
+          "legendFormat": "okruh 1 B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "okruh 1 .*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Okruh 1 – izba",
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Izbové čidlo okruhu 1 (A216) a požadovaná teplota (A215).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_room_actual\"}",
+          "legendFormat": "izba"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm-ubytovna\",sensor=\"hc1_room_requested\"}",
+          "legendFormat": "izba požadovaná"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*požadovaná"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     }
   ]
 }
