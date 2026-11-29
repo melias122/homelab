@@ -11,6 +11,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO/shelly/rpc.sh"
 
 DEVICES=(
+  192.168.1.67 # zasuvka-vonku-strecha
   192.168.1.68 # zasuvka-vonku-osvetlenie
   192.168.1.69 # svetlo-schody-chodba
   192.168.1.70 # svetlo-pracovna

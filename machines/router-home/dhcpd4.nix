@@ -32,6 +32,7 @@
       { MACAddress = "50:91:e3:d0:d5:15"; Address = "192.168.1.55"; } # kamera-detska-poschodie (Tapo C225)
 
       { MACAddress = "ec:b5:fa:aa:37:9d"; Address = "192.168.1.60"; } # hue-bridge
+      { MACAddress = "e4:b0:63:f3:5a:90"; Address = "192.168.1.67"; } # zasuvka-vonku-strecha (Shelly Outdoor Plug S G3, vianocne osvetlenie)
       { MACAddress = "d4:d4:da:ec:69:ac"; Address = "192.168.1.68"; } # zasuvka-vonku-osvetlenie (Shelly Plus Plug S)
       { MACAddress = "d8:85:ac:e7:7a:80"; Address = "192.168.1.69"; } # svetlo-schody-chodba (Shelly 2PM G4: schody orientacne + luster a chodba)
       { MACAddress = "d4:d4:da:35:95:f4"; Address = "192.168.1.70"; } # svetlo-pracovna (Shelly Plus 1PM)
