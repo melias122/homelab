@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Moves Shellys to the 2.4 GHz IoT SSID TON618, keeping "wifi" as sta1 fallback:
-# AP mode is off on all of them, so a bad PSK without a fallback means a walk to
-# the device and a factory reset.
+# Moves Shellys to the 2.4 GHz IoT SSID TON618. "wifi" is sta1 only during the
+# switch: AP mode is off, so a bad PSK without it means a factory reset. Cleared
+# once on TON618, as a device on sta1 doesn't move back when TON618 returns.
 #
 # Usage: shelly/set-wifi.sh <ip>...  (one device first, then the rest)
 set -euo pipefail
@@ -31,4 +31,7 @@ for ip in "$@"; do
     [ "$ssid" = "TON618" ] && break
   done
   echo "$ip: now on ${ssid:-<no answer>}"
+  [ "$ssid" = "TON618" ] || continue
+  shelly_auth "$ip" "$PASS"
+  shelly_rpc "$ip" '{"id":3,"method":"WiFi.SetConfig","params":{"config":{"sta1":{"ssid":null,"pass":null,"enable":false}}}}' >/dev/null
 done
