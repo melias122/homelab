@@ -91,7 +91,7 @@ in {
 
   system.autoUpgrade.enable = true;
   # Not -small: it bumps several times a day and each bump rebuilds the system.
-  system.autoUpgrade.channel = "https://nixos.org/channels/nixos-26.05";
+  system.autoUpgrade.channel = "https://nixos.org/channels/nixos-26.11";
 
   services = {
     fstrim.enable = true;

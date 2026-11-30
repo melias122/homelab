@@ -995,8 +995,8 @@ in
     config = {
       default_config = {};
 
-      # No firewall on this host: the tailnet bind is what keeps HA off the LAN.
-      http.server_host = "100.98.141.25";
+      # No firewall: HA must stay bound to the tailnet IP. Since 2026.8 that lives in
+      # .storage/http (Settings > System > Network), not here; never leave it empty.
 
       # Only what Grafana shows: the TUV circulation pump and its return-pipe probe
       # (schedule on the Shelly, shelly/cerpadlo-tuv-schedule.sh) and the

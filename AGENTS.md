@@ -9,7 +9,7 @@ layout, workflow and the things that aren't obvious from a single file.
 ```
 machines/<host>/   per-host configuration.nix + host-specific service modules
 roles/common.nix   imported by every host: agenix, users/root SSH keys, timezone,
-                   base packages, nix GC, system.autoUpgrade (nixos-26.05)
+                   base packages, nix GC, system.autoUpgrade (nixos-26.11)
 services/          host-agnostic modules (openssh, tailscale, node-exporter, postfix, …)
 secrets/           agenix *.age + secrets.nix recipient manifest
 shelly/            scripts running on Shelly devices, deployed with shelly/deploy.sh
