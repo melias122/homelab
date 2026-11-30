@@ -24,6 +24,7 @@ let
 in
 {
   systemd.network.networks."20-iot" = vlanDhcp "10.1.20" iotOctets;
+  systemd.network.networks."40-guest" = vlanDhcp "10.1.40" [ ];
   systemd.network.networks."50-cams" = vlanDhcp "10.1.50" camOctets;
 
   systemd.network.networks."10-lan" = {

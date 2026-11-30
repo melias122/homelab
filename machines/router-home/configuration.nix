@@ -52,17 +52,29 @@
     vlanConfig.Id = 50;
   };
 
+  # Horizont SSID: untrusted/temporary devices, internet only.
+  systemd.network.netdevs."40-guest" = {
+    netdevConfig = { Kind = "vlan"; Name = "guest"; };
+    vlanConfig.Id = 40;
+  };
+
   systemd.network.networks = {
     "10-lan" = {
       matchConfig.Name = "eno1";
       address = [ "192.168.1.1/24" ];
-      vlan = [ "iot" "cams" ];
+      vlan = [ "iot" "guest" "cams" ];
       linkConfig.RequiredForOnline = "routable";
     };
 
     "20-iot" = {
       matchConfig.Name = "iot";
       address = [ "10.1.20.1/24" ];
+      linkConfig.RequiredForOnline = "routable";
+    };
+
+    "40-guest" = {
+      matchConfig.Name = "guest";
+      address = [ "10.1.40.1/24" ];
       linkConfig.RequiredForOnline = "routable";
     };
 
