@@ -46,17 +46,29 @@
     vlanConfig.Id = 20;
   };
 
+  # Wired cams only: kept off the cloud-connected IoT devices' L2.
+  systemd.network.netdevs."50-cams" = {
+    netdevConfig = { Kind = "vlan"; Name = "cams"; };
+    vlanConfig.Id = 50;
+  };
+
   systemd.network.networks = {
     "10-lan" = {
       matchConfig.Name = "eno1";
       address = [ "192.168.1.1/24" ];
-      vlan = [ "iot" ];
+      vlan = [ "iot" "cams" ];
       linkConfig.RequiredForOnline = "routable";
     };
 
     "20-iot" = {
       matchConfig.Name = "iot";
       address = [ "10.1.20.1/24" ];
+      linkConfig.RequiredForOnline = "routable";
+    };
+
+    "50-cams" = {
+      matchConfig.Name = "cams";
+      address = [ "10.1.50.1/24" ];
       linkConfig.RequiredForOnline = "routable";
     };
 

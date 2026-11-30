@@ -1,13 +1,12 @@
 { config, lib, pkgs, ... }:
 
 let
-  # IoT VLAN devices keep their host octet there; the LAN list below stays the
+  # VLAN devices keep their host octet there; the LAN list below stays the
   # single source (UniFi's per-client network override doesn't move Wi-Fi clients).
-  iotOctets = [ 50 51 52 53 54 55 60 ] ++ lib.range 67 88 ++ lib.range 90 94 ++ [ 108 119 ];
+  iotOctets = [ 54 55 60 ] ++ lib.range 67 88 ++ lib.range 90 94 ++ [ 97 98 108 119 ];
+  camOctets = [ 50 51 52 53 ];
   octet = l: lib.toInt (lib.last (lib.splitString "." l.Address));
-in
-{
-  systemd.network.networks."20-iot" = {
+  vlanDhcp = net: octets: {
     networkConfig.DHCPServer = true;
 
     dhcpServerConfig = {
@@ -15,13 +14,17 @@ in
       PoolSize = 151;
       DefaultLeaseTimeSec = 43200;
       EmitDNS = true;
-      DNS = "10.1.20.1";
+      DNS = "${net}.1";
     };
 
-    dhcpServerStaticLeases = map (l: l // { Address = "10.1.20.${toString (octet l)}"; })
-      (lib.filter (l: lib.elem (octet l) iotOctets)
+    dhcpServerStaticLeases = map (l: l // { Address = "${net}.${toString (octet l)}"; })
+      (lib.filter (l: lib.elem (octet l) octets)
         config.systemd.network.networks."10-lan".dhcpServerStaticLeases);
   };
+in
+{
+  systemd.network.networks."20-iot" = vlanDhcp "10.1.20" iotOctets;
+  systemd.network.networks."50-cams" = vlanDhcp "10.1.50" camOctets;
 
   systemd.network.networks."10-lan" = {
     networkConfig.DHCPServer = true;
@@ -87,6 +90,8 @@ in
       { MACAddress = "b0:4a:39:31:04:a7"; Address = "192.168.1.94"; } # vysavac-poschodie
       { MACAddress = "cc:98:8b:9f:33:7b"; Address = "192.168.1.95"; } # tv-obyvacka
       { MACAddress = "ac:9b:0a:30:0c:42"; Address = "192.168.1.96"; } # reprak-prenosny (Sony SRS-X77, wired port)
+      { MACAddress = "d8:c8:0c:79:b7:56"; Address = "192.168.1.97"; } # svetlo-kuchyna-ostrovcek (Tuya rampa)
+      { MACAddress = "d8:c8:0c:79:8f:cd"; Address = "192.168.1.98"; } # svetlo-obyvacka-rampa (Tuya)
 
       # Inside the dynamic pool on purpose; the lease keeps .100 from being handed out.
       { MACAddress = "08:bf:b8:01:ff:f0"; Address = "192.168.1.100"; } # box (pracovna)

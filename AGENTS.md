@@ -60,15 +60,16 @@ over SSH. Consequences worth remembering:
   static leases (switches, APs, cams, printer, Hue bridge `.60`, Shellys `.67–.79`,
   server `.45`) in `machines/router-home/dhcpd4.nix`. Second site is `192.168.2.0/24`.
 - VLANs are `10.<site>.<vlan>.0/24` (alarm VLAN 30 predates it). IoT = VLAN 20 `10.1.20.0/24`:
-  the TON618 SSID (Shellys, Gree, doorbell, Tapo, …), Hue bridge (rack-24 port 21), pGDx
-  (rack-24 22), Komfovent (rack-24 4), Waveshare and cams `.50–.53` (PoE switch 7, 1–4). The
-  Dahua `stream` user may only log in from `10.1.20.45`: another server IP → Frigate RTSP 401.
-  Devices keep their LAN host octet, leases come from the LAN list.
-  The server sits on it directly (`10.1.20.45`, filtered by `iot-filter` in
-  `machines/server/iot.nix`) so HA ↔ devices doesn't go through the router. UniFi's per-client
-  network override doesn't move Wi-Fi clients and its API can't disable a port: after a VLAN
-  change, devices that keep their old IP need a power cycle (PoE: `cmd/devmgr power-cycle`) or
-  a cable replug.
+  the TON618 SSID (Shellys, Gree, Tuya, doorbell, Tapo, …), Hue bridge (rack-24 port 21), pGDx
+  (rack-24 22), Komfovent (rack-24 4), Waveshare (PoE switch 7). Cams = VLAN 50 `10.1.50.0/24`
+  (PoE switch 1–4): NTP only to WAN, reachable from the LAN and the server, not from IoT; the
+  Dahua `stream` user may only log in from `10.1.50.45` (another IP → Frigate RTSP 401).
+  Devices keep their LAN host octet, leases come from the LAN list. The server sits on both
+  directly (`10.1.20.45`, `10.1.50.45`, filtered by `iot-filter` in `machines/server/iot.nix`)
+  so HA/Frigate ↔ devices doesn't go through the router. UniFi: per-client network override
+  doesn't move Wi-Fi clients, the API can't disable a port, and a new network gets excluded on
+  "custom" trunks (rack-24 port 24 to the router) — allow it there. After a VLAN change, devices
+  that keep their old IP need a power cycle (PoE: `cmd/devmgr power-cycle`) or a cable replug.
 - Tailnet `robin-shark.ts.net`; server = `100.98.141.25`. `firewall.enable = false` on server
   and routers, so services are kept private by *binding to the tailnet IP* (HA, Grafana,
   Frigate, node-exporter, nginx:54443) — never assume a firewall will save an exposed port.
