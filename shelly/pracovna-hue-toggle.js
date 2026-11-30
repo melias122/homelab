@@ -3,7 +3,7 @@
 // If the bridge does not answer a tap, power-cycle the bulbs via the relay:
 // startup=safety turns them ON when power returns.
 
-let BRIDGE = "192.168.1.60";
+let BRIDGE = "10.1.20.60";
 let KEY = "__HUE_KEY__"; // baked in by shelly/deploy.sh
 let GROUP = "81"; // Hue room: Pracovna
 let SMART_SCENE = "7f4dc906-e867-4da3-aa89-d9a798226eee"; // "Natural light": colour/brightness by time of day

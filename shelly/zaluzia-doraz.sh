@@ -10,13 +10,13 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO/shelly/rpc.sh"
 
 DEVICES=(
-  "192.168.1.71 detached" # zaluzia-pracovna
-  "192.168.1.72 hybrid"   # zaluzia-obyvacka-hsportal
-  "192.168.1.73 hybrid"   # zaluzia-obyvacka-fix
-  "192.168.1.74 hybrid"   # zaluzia-detska-prizemie-fix
-  "192.168.1.75 hybrid"   # zaluzia-detska-prizemie-zahrada
-  "192.168.1.76 hybrid"   # zaluzia-chodba-poschodie-fix
-  "192.168.1.79 hybrid"   # zaluzia-chodba-poschodie-balkon
+  "10.1.20.71 detached" # zaluzia-pracovna
+  "10.1.20.72 hybrid"   # zaluzia-obyvacka-hsportal
+  "10.1.20.73 hybrid"   # zaluzia-obyvacka-fix
+  "10.1.20.74 hybrid"   # zaluzia-detska-prizemie-fix
+  "10.1.20.75 hybrid"   # zaluzia-detska-prizemie-zahrada
+  "10.1.20.76 hybrid"   # zaluzia-chodba-poschodie-fix
+  "10.1.20.79 hybrid"   # zaluzia-chodba-poschodie-balkon
 )
 [ $# -gt 0 ] && DEVICES=("$@")
 

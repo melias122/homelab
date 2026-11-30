@@ -1,8 +1,8 @@
 { config, lib, pkgs, ... }:
 
 let
-  # Devices that move to the IoT VLAN keep their host octet there. While they move
-  # one by one (UniFi per-client network override) a MAC holds a lease in both.
+  # IoT VLAN devices keep their host octet there; the LAN list below stays the
+  # single source (UniFi's per-client network override doesn't move Wi-Fi clients).
   iotOctets = [ 50 51 52 53 54 55 60 ] ++ lib.range 67 88 ++ lib.range 90 94 ++ [ 108 119 ];
   octet = l: lib.toInt (lib.last (lib.splitString "." l.Address));
 in

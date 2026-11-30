@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO/shelly/rpc.sh"
-SHELLY=192.168.1.78 # shelly1pmg4-e4b063768a78 (cerpadlo-tuv), reserved in router-home dhcpd4.nix
+SHELLY=10.1.20.78 # shelly1pmg4-e4b063768a78 (cerpadlo-tuv), reserved in router-home dhcpd4.nix (IoT VLAN)
 SCRIPT_ID=1
 SRC="$REPO/shelly/cerpadlo-tuv-stop.js"
 

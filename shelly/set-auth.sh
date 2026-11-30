@@ -11,19 +11,19 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO/shelly/rpc.sh"
 
 DEVICES=(
-  192.168.1.67 # zasuvka-vonku-strecha
-  192.168.1.68 # zasuvka-vonku-osvetlenie
-  192.168.1.69 # svetlo-schody-chodba
-  192.168.1.70 # svetlo-pracovna
-  192.168.1.71 # zaluzia-pracovna
-  192.168.1.72 # zaluzia-obyvacka-hsportal
-  192.168.1.73 # zaluzia-obyvacka-fix
-  192.168.1.74 # zaluzia-detska-prizemie-fix
-  192.168.1.75 # zaluzia-detska-prizemie-zahrada
-  192.168.1.76 # zaluzia-chodba-poschodie-fix
-  192.168.1.77 # zavlaha
-  192.168.1.78 # cerpadlo-tuv
-  192.168.1.79 # zaluzia-chodba-poschodie-balkon
+  10.1.20.67 # zasuvka-vonku-strecha
+  10.1.20.68 # zasuvka-vonku-osvetlenie
+  10.1.20.69 # svetlo-schody-chodba
+  10.1.20.70 # svetlo-pracovna
+  10.1.20.71 # zaluzia-pracovna
+  10.1.20.72 # zaluzia-obyvacka-hsportal
+  10.1.20.73 # zaluzia-obyvacka-fix
+  10.1.20.74 # zaluzia-detska-prizemie-fix
+  10.1.20.75 # zaluzia-detska-prizemie-zahrada
+  10.1.20.76 # zaluzia-chodba-poschodie-fix
+  10.1.20.77 # zavlaha
+  10.1.20.78 # cerpadlo-tuv
+  10.1.20.79 # zaluzia-chodba-poschodie-balkon
 )
 
 PASS=$(cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
