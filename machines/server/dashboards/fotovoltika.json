@@ -3094,7 +3094,7 @@
           "mode": "multi"
         }
       },
-      "description": "Modbus cez Waveshare (192.168.1.88:502). Spojenie 1 = posledné čítanie prešlo. Čítanie bežne trvá ~3 s, nad 10 s ho Prometheus zahodí.",
+      "description": "Modbus cez Waveshare (10.1.20.88:502). Spojenie 1 = posledné čítanie prešlo. Čítanie bežne trvá ~3 s, nad 10 s ho Prometheus zahodí.",
       "id": 17
     },
     {

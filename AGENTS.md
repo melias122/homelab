@@ -60,11 +60,15 @@ over SSH. Consequences worth remembering:
   static leases (switches, APs, cams, printer, Hue bridge `.60`, Shellys `.67–.79`,
   server `.45`) in `machines/router-home/dhcpd4.nix`. Second site is `192.168.2.0/24`.
 - VLANs are `10.<site>.<vlan>.0/24` (alarm VLAN 30 predates it). IoT = VLAN 20 `10.1.20.0/24`:
-  the TON618 SSID (Shellys, Gree, doorbell, Tapo, …) and the Hue bridge (rack-24 port 21);
-  devices keep their LAN host octet, leases come from the LAN list. The server sits on it directly
-  (`10.1.20.45`, filtered by `iot-filter` in `machines/server/iot.nix`) so HA ↔ devices doesn't
-  go through the router. UniFi's per-client network override doesn't move Wi-Fi clients. After
-  a VLAN change, devices that keep their old IP (doorbell, Deye logger, Hue) need a power cycle.
+  the TON618 SSID (Shellys, Gree, doorbell, Tapo, …), Hue bridge (rack-24 port 21), pGDx
+  (rack-24 22), Komfovent (rack-24 4), Waveshare and cam `.53` (PoE switch 7, 4). Cams `.50–.52`
+  stay on the LAN: from `10.1.20.45` they answer RTSP 401 (likely a per-IP login restriction on
+  the Dahua `stream` user). Devices keep their LAN host octet, leases come from the LAN list.
+  The server sits on it directly (`10.1.20.45`, filtered by `iot-filter` in
+  `machines/server/iot.nix`) so HA ↔ devices doesn't go through the router. UniFi's per-client
+  network override doesn't move Wi-Fi clients and its API can't disable a port: after a VLAN
+  change, devices that keep their old IP need a power cycle (PoE: `cmd/devmgr power-cycle`) or
+  a cable replug.
 - Tailnet `robin-shark.ts.net`; server = `100.98.141.25`. `firewall.enable = false` on server
   and routers, so services are kept private by *binding to the tailnet IP* (HA, Grafana,
   Frigate, node-exporter, nginx:54443) — never assume a firewall will save an exposed port.

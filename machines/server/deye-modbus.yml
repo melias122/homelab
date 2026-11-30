@@ -1,5 +1,5 @@
 # Deye SUN-10K-SG05LP3-EU-SM2 (3-phase LV hybrid) on its "Modbus" RJ45 port, through the
-# Waveshare RS485 TO POE ETH (B) at 192.168.1.88:502 (Modbus TCP -> RTU, 9600 8N1), slave 1.
+# Waveshare RS485 TO POE ETH (B) at 10.1.20.88:502 (Modbus TCP -> RTU, 9600 8N1), slave 1.
 # The inverter only answers once its Modbus SN is non-zero (factory 00, set to 1 2026-10-15).
 #
 # Register map: Deye 3-phase hybrid protocol V1.04 (reg 2 = 0x0104), addresses as in

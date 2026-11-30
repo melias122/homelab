@@ -328,7 +328,7 @@ groups:
           severity: warning
         annotations:
           summary: "FVE: no Modbus reply from the inverter for 5 minutes"
-          description: "If up{job=\"mastertherm\"} is still 1 the exporter is fine: check the Waveshare gateway (http://192.168.1.88), its RS485 cable to the inverter's Modbus port and the inverter's Modbus SN (must be 1)."
+          description: "If up{job=\"mastertherm\"} is still 1 the exporter is fine: check the Waveshare gateway (http://10.1.20.88), its RS485 cable to the inverter's Modbus port and the inverter's Modbus SN (must be 1)."
 
       # Register 500: 0 standby, 1 self-test, 2 normal, 3 alarm, 4 fault. Not
       # != 2: unverified whether it idles in standby at night. Fault word n bit b
@@ -401,7 +401,7 @@ groups:
           severity: warning
         annotations:
           summary: "FVE: no fresh data from the Deye cloud for {{ $value | humanizeDuration }}"
-          description: "Logger 192.168.1.87 stopped uploading or the Deye Cloud integration in HA is failing. Check the logger's Wi-Fi/web UI, then the integration."
+          description: "Logger 10.1.20.87 stopped uploading or the Deye Cloud integration in HA is failing. Check the logger's Wi-Fi/web UI, then the integration."
 
       # The station timestamp above keeps ticking while the inverter itself is
       # offline in the cloud (2026-10-14: frozen 23:10-09:40 and from 10:20).
@@ -415,7 +415,7 @@ groups:
           severity: warning
         annotations:
           summary: "FVE: inverter data from the Deye cloud have not changed for over an hour"
-          description: "The Deye app shows partial devices offline: the logger reaches the cloud but sends no inverter data. Check Sub-device information in the logger web UI (http://192.168.1.87), then reseat or power-cycle the logger."
+          description: "The Deye app shows partial devices offline: the logger reaches the cloud but sends no inverter data. Check Sub-device information in the logger web UI (http://10.1.20.87), then reseat or power-cycle the logger."
 
   # Mastertherm W/W heat pumps via pGDx Modbus: job mastertherm = home,
   # mastertherm-ubytovna = ubytovna. The well-filter rule is calibrated on home only.

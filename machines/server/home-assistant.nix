@@ -39,7 +39,7 @@ let
 
   manualTimer = c: "timer.${c.key}_manual";
 
-  # Komfovent C6 rekuperacia (192.168.1.119, Modbus TCP). No nixpkgs package
+  # Komfovent C6 rekuperacia (10.1.20.119, Modbus TCP). No nixpkgs package
   # and no HACS on this host. pymodbus is only in the HA closure when a modbus
   # component is enabled, so the manifest requirement is added by hand.
   komfovent = pkgs.buildHomeAssistantComponent rec {
@@ -121,7 +121,7 @@ let
     };
   };
 
-  # EcoWater zmakcovac (192.168.1.91, Ayla module). No local API, the Ayla
+  # EcoWater zmakcovac (10.1.20.91, Ayla module). No local API, the Ayla
   # cloud of the "EcoWater Wifi Manager" app is the only source. Hydrolink
   # Home accounts need ha-ecowater-hydrolink instead. No HACS on this host.
   ecowater-cloud = pkgs.buildHomeAssistantComponent rec {
@@ -148,7 +148,7 @@ let
     };
   };
 
-  # Deye FVE striedac. Its DeyeCloud logger (192.168.1.87) has no local Modbus or
+  # Deye FVE striedac. Its DeyeCloud logger (10.1.20.87) has no local Modbus or
   # Solarman port, only an encrypted web UI, so without extra hardware the
   # official developer API is the only source; values are 3-5 min old. The
   # Energy dashboard now uses local Modbus (fotovoltika_* below); kept in parallel.
@@ -1083,7 +1083,7 @@ in
       modbus = [{
         name = "fotovoltika";
         type = "tcp";
-        host = "192.168.1.88";
+        host = "10.1.20.88";
         port = 502;
         sensors = [
           (fvePower "vykon_pv1" "Fotovoltika výkon PV1" 672 "uint16")

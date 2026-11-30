@@ -267,7 +267,7 @@ in
         job_name = "mastertherm";
         metrics_path = "/modbus";
         params = {
-          target = [ "192.168.1.86:502" ];
+          target = [ "10.1.20.86:502" ];
           module = [ "mastertherm" ];
           sub_target = [ "1" ];
         };
@@ -299,7 +299,7 @@ in
         job_name = "deye";
         metrics_path = "/modbus";
         params = {
-          target = [ "192.168.1.88:502" ];
+          target = [ "10.1.20.88:502" ];
           module = [ "deye" ];
           sub_target = [ "1" ];
         };
@@ -312,7 +312,7 @@ in
         job_name = "deye_settings";
         metrics_path = "/modbus";
         params = {
-          target = [ "192.168.1.88:502" ];
+          target = [ "10.1.20.88:502" ];
           module = [ "deye_settings" ];
           sub_target = [ "1" ];
         };
