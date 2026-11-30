@@ -579,8 +579,8 @@ let
     ];
   };
 
-  # The outdoor plug is a switch, hence homeassistant.turn_on/off.
-  schodyOrientacneTargets = [ "light.svetlo_schody_orientacne" "switch.zasuvka_vonku_osvetlenie" ];
+  # The outdoor plugs are switches, hence homeassistant.turn_on/off.
+  schodyOrientacneTargets = [ "light.svetlo_schody_orientacne" "switch.zasuvka_vonku_osvetlenie" "switch.zasuvka_vonku_strecha" ];
 
   # Dusk–midnight and 05:00 until the blinds' morning tilt (later of dawn and
   # `morningAt`, as in mkMorning), but not tied to the covers: turning it off by
