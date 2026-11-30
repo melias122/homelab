@@ -154,9 +154,11 @@ checks, read-only API probes).
   a Shelly-app scene. Gen3 fw 2.0.0 locked out HA with auth throttling → keep ≥ 2.0.1.
 - Critical paths (pracovňa light button, Hue) use reserved IPs, not DNS; HA is not in the path.
 - New BLE sensors: confirm BTHome discovery; the scanner runs on Shelly `.75` (`ble_scanner_mode`).
-- `ezviz_hp7` carries local patches (relogin, alarm-newer, analyzeduration): dry-run them on
+- `ezviz_hp7` carries local patches (relogin, alarm-newer, analyzeduration, reauth): dry-run them on
   every pin bump, drop when upstream merges them. Unlock dead + "No authentication token
-  available" in the log → restart HA. Doorbell firmware can't be downgraded — don't update it blindly.
+  available" in the log → restart HA. The stored session can expire across a restart and the
+  cloud then wants MFA: the user re-authenticates in HA with the mailed code.
+  Doorbell firmware can't be downgraded — don't update it blindly.
 - Alarm (PAI, `podman-paradox`): its ESP stays on VLAN 30 with no gateway — never move it to the
   LAN. After work on the panel box check `binary_sensor.senzor_technicka_sabotaz` is off.
   New installer code → `make edit-secret` + deploy + `systemctl restart podman-paradox`.

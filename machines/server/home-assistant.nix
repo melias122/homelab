@@ -96,10 +96,14 @@ let
     # live view took ~11 s to start and snapshots brushed HA's 10 s timeout.
     # The same patch kills a snapshot ffmpeg whose request HA cancelled; a
     # leaked one hung the entry's unload (twice on 2026-10-26).
+    # No reauth flow: when the cloud demands MFA at startup the entry sat in
+    # setup_retry, each retry mailing a new code, with no way to enter one
+    # (dead doorbell after an HA restart, 2026-11-30). Not upstream yet.
     patches = [
       ./ezviz-hp7-relogin.patch
       ./ezviz-hp7-alarm-newer.patch
       ./ezviz-hp7-analyzeduration.patch
+      ./ezviz-hp7-reauth.patch
     ];
 
     dependencies = with config.services.home-assistant.package.python3Packages; [
