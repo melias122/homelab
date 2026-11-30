@@ -1946,6 +1946,152 @@
           "mode": "multi"
         }
       }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Vyparovanie pri min. otáčkach ponorky",
+      "gridPos": {
+        "x": 12,
+        "y": 53,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Teplota vyparovania pri najnižšom výkone kompresora (25–32 rps), keď ponorka beží na minimálnych otáčkach (A56). Pri rovnakom výkone pokles = menší prietok studňovej vody (zanesený filter, priškrtený ventil na vratke). Do 11/2026 ~8 °C, čiara 7 °C = pokles o 1 K. Otáčky ponorky na skrytej osi 0–100 %.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_temperature_celsius{job=\"mastertherm\",sensor=\"evaporating\"} and on() (mastertherm_compressor_speed_rps{job=\"mastertherm\"} >= 25 < 32)",
+          "legendFormat": "vyparovanie"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "avg_over_time((mastertherm_temperature_celsius{job=\"mastertherm\",sensor=\"evaporating\"} and on() (mastertherm_compressor_speed_rps{job=\"mastertherm\"} >= 25 < 32))[1d:1m])",
+          "legendFormat": "priemer 24 h"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "mastertherm_source_pump_speed_percent{job=\"mastertherm\"} and on() (mastertherm_compressor_speed_rps{job=\"mastertherm\"} >= 25 < 32)",
+          "legendFormat": "ponorka (%)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "transparent",
+                "value": 7
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vyparovanie"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "priemer 24 h"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ponorka (%)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 2
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     }
   ]
 }

@@ -166,7 +166,8 @@ checks, read-only API probes).
 - Komfovent C6 (`.119`): HA is the only Modbus client — don't add a second one.
 - Mastertherm pGDx (`.86:502`, no auth, read-only — writes revert): `A_n` → PDU `n+1` (×10),
   `D_n` → `501+n`, `I_n` → `997+n`; values refresh every 20 s. Labels in
-  `machines/server/mastertherm-registers.md`. Probe from the server with `mbpoll`. Settings
+  `machines/server/mastertherm-registers.md`; well circuit (AQ26I min flow, siphon, flow proxy)
+  in `docs/master-therm.md`. Probe from the server with `mbpoll`. Settings
   change only on the pGDx/cloud. The ubytovňa heat pump uses the same metric names → filter
   `job="mastertherm"` in ad-hoc PromQL. A one-sample `aux_heater_2` (D7) at a DHW start is a
   known heater pulse, not bivalent operation.
