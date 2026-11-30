@@ -15,6 +15,7 @@
       ./caddy.nix
       ./frigate.nix
       ./home-assistant.nix
+      ./iot.nix
       ./minidlna.nix
       ./monitoring.nix
       ./mosquitto.nix

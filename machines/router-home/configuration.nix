@@ -40,10 +40,23 @@
     firewall.enable = false;
   };
 
+  # IoT VLAN (TON618 SSID and wired IoT ports), 10.<site>.<vlan>.0/24.
+  systemd.network.netdevs."20-iot" = {
+    netdevConfig = { Kind = "vlan"; Name = "iot"; };
+    vlanConfig.Id = 20;
+  };
+
   systemd.network.networks = {
     "10-lan" = {
       matchConfig.Name = "eno1";
       address = [ "192.168.1.1/24" ];
+      vlan = [ "iot" ];
+      linkConfig.RequiredForOnline = "routable";
+    };
+
+    "20-iot" = {
+      matchConfig.Name = "iot";
+      address = [ "10.1.20.1/24" ];
       linkConfig.RequiredForOnline = "routable";
     };
 

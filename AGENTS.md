@@ -59,6 +59,9 @@ over SSH. Consequences worth remembering:
 - Home LAN `192.168.1.0/24`, gateway `router-home` = `192.168.1.1`, DHCP pool `.100–.250`,
   static leases (switches, APs, cams, printer, Hue bridge `.60`, Shellys `.68–.79`,
   server `.45`) in `machines/router-home/dhcpd4.nix`. Second site is `192.168.2.0/24`.
+- VLANs are `10.<site>.<vlan>.0/24` (alarm VLAN 30 predates it). IoT = VLAN 20 `10.1.20.0/24`,
+  devices keep their LAN host octet. The server sits on it directly (`10.1.20.45`, filtered by
+  `iot-filter` in `machines/server/iot.nix`) so HA ↔ devices doesn't go through the router.
 - Tailnet `robin-shark.ts.net`; server = `100.98.141.25`. `firewall.enable = false` on server
   and routers, so services are kept private by *binding to the tailnet IP* (HA, Grafana,
   Frigate, node-exporter, nginx:54443) — never assume a firewall will save an exposed port.

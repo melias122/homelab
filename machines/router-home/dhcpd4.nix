@@ -1,6 +1,28 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
+let
+  # Devices that move to the IoT VLAN keep their host octet there. While they move
+  # one by one (UniFi per-client network override) a MAC holds a lease in both.
+  iotOctets = [ 50 51 52 53 54 55 60 ] ++ lib.range 67 88 ++ lib.range 90 94 ++ [ 108 119 ];
+  octet = l: lib.toInt (lib.last (lib.splitString "." l.Address));
+in
 {
+  systemd.network.networks."20-iot" = {
+    networkConfig.DHCPServer = true;
+
+    dhcpServerConfig = {
+      PoolOffset = 100;
+      PoolSize = 151;
+      DefaultLeaseTimeSec = 43200;
+      EmitDNS = true;
+      DNS = "10.1.20.1";
+    };
+
+    dhcpServerStaticLeases = map (l: l // { Address = "10.1.20.${toString (octet l)}"; })
+      (lib.filter (l: lib.elem (octet l) iotOctets)
+        config.systemd.network.networks."10-lan".dhcpServerStaticLeases);
+  };
+
   systemd.network.networks."10-lan" = {
     networkConfig.DHCPServer = true;
 
