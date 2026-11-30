@@ -76,6 +76,8 @@
       matchConfig.Name = "guest";
       address = [ "10.1.40.1/24" ];
       linkConfig.RequiredForOnline = "routable";
+      # Guests share 100 Mbit/s down (egress here), fair per guest; upload cap is in nftables.conf.
+      cakeConfig = { Parent = "root"; Bandwidth = "100M"; FlowIsolationMode = "dual-dst-host"; };
     };
 
     "50-cams" = {
