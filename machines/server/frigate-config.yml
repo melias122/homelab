@@ -32,19 +32,19 @@ go2rtc:
     # (flipped 2026-08-24, the camera-view frame was confusing).
     # .50: prava strana — zaber na branku a branu
     kamera_ulica_prava:
-      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@192.168.1.50:554/cam/realmonitor?channel=1&subtype=0
+      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.50:554/cam/realmonitor?channel=1&subtype=0
     kamera_ulica_prava_sub:
-      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@192.168.1.50:554/cam/realmonitor?channel=1&subtype=1
+      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.50:554/cam/realmonitor?channel=1&subtype=1
     # .51: lava strana — zaber na branu (ciastocne) a branku
     kamera_ulica_lava:
-      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@192.168.1.51:554/cam/realmonitor?channel=1&subtype=0
+      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.51:554/cam/realmonitor?channel=1&subtype=0
     kamera_ulica_lava_sub:
-      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@192.168.1.51:554/cam/realmonitor?channel=1&subtype=1
+      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.51:554/cam/realmonitor?channel=1&subtype=1
     # .52: dvor, bok domu — smerom na terasu a garaz
     kamera_dvor:
-      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@192.168.1.52:554/cam/realmonitor?channel=1&subtype=0
+      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.52:554/cam/realmonitor?channel=1&subtype=0
     kamera_dvor_sub:
-      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@192.168.1.52:554/cam/realmonitor?channel=1&subtype=1
+      - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.52:554/cam/realmonitor?channel=1&subtype=1
     # .53: zahrada a garaz
     kamera_zahrada:
       - rtsp://stream:{FRIGATE_RTSP_PASSWORD}@10.1.20.53:554/cam/realmonitor?channel=1&subtype=0

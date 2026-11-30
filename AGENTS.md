@@ -61,9 +61,9 @@ over SSH. Consequences worth remembering:
   server `.45`) in `machines/router-home/dhcpd4.nix`. Second site is `192.168.2.0/24`.
 - VLANs are `10.<site>.<vlan>.0/24` (alarm VLAN 30 predates it). IoT = VLAN 20 `10.1.20.0/24`:
   the TON618 SSID (Shellys, Gree, doorbell, Tapo, …), Hue bridge (rack-24 port 21), pGDx
-  (rack-24 22), Komfovent (rack-24 4), Waveshare and cam `.53` (PoE switch 7, 4). Cams `.50–.52`
-  stay on the LAN: from `10.1.20.45` they answer RTSP 401 (likely a per-IP login restriction on
-  the Dahua `stream` user). Devices keep their LAN host octet, leases come from the LAN list.
+  (rack-24 22), Komfovent (rack-24 4), Waveshare and cams `.50–.53` (PoE switch 7, 1–4). The
+  Dahua `stream` user may only log in from `10.1.20.45`: another server IP → Frigate RTSP 401.
+  Devices keep their LAN host octet, leases come from the LAN list.
   The server sits on it directly (`10.1.20.45`, filtered by `iot-filter` in
   `machines/server/iot.nix`) so HA ↔ devices doesn't go through the router. UniFi's per-client
   network override doesn't move Wi-Fi clients and its API can't disable a port: after a VLAN
