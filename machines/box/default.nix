@@ -108,7 +108,7 @@
 
   networking.firewall.enable = true;
   # Paseo (users/melias122, no password): personal tailnet reaches it via router-home's
-  # 192.168.1.100/32 subnet route, SNATed to 192.168.1.1. Not tailscale0: that's often the work tailnet.
+  # paseo-proxy (from 192.168.1.1). Not tailscale0: that's often the work tailnet.
   networking.firewall.extraCommands = ''
     iptables -A nixos-fw -i enp8s0 -s 192.168.1.1 -p tcp --dport 6767 -j nixos-fw-accept
   '';

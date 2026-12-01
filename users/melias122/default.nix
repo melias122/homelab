@@ -153,7 +153,7 @@
     };
   };
 
-  # No password: box firewall admits 6767 only from router-home (personal-tailnet subnet route, SNAT).
+  # No password: box firewall admits 6767 only from router-home (its paseo-proxy on the personal tailnet).
   # graphical-session: GNOME has imported PATH / SSH_AUTH_SOCK into the user manager by then.
   systemd.user.services.paseo = {
     Unit = {
