@@ -21,8 +21,8 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO/shelly/rpc.sh"
 SHELLY=10.1.20.78 # shelly1pmg4-e4b063768a78 (cerpadlo-tuv), reserved in router-home dhcpd4.nix (IoT VLAN)
 
-PASS=$(cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
-[ -n "$PASS" ] || { echo "failed to decrypt secrets/shelly-auth.age" >&2; exit 1; }
+PASS=$(cd "$REPO/private" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
+[ -n "$PASS" ] || { echo "failed to decrypt private/shelly-auth.age" >&2; exit 1; }
 
 shelly_auth "$SHELLY" "$PASS"
 

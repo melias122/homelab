@@ -11,10 +11,10 @@ mkdir -p "$WORK"
 rsync -a --delete --exclude .esphome/ "$REPO/esphome/" "$WORK/"
 
 trap 'rm -f "$WORK/secrets.yaml"' EXIT
-(umask 077 && cd "$REPO/secrets" &&
+(umask 077 && cd "$REPO/private" &&
   nix run github:ryantm/agenix/0.15.0 -- -d esphome-secrets.age -i ~/.ssh/id_ed25519 \
     >"$WORK/secrets.yaml" 2>/dev/null) ||
-  { echo "failed to decrypt secrets/esphome-secrets.age" >&2; exit 1; }
+  { echo "failed to decrypt private/esphome-secrets.age" >&2; exit 1; }
 
 cd "$WORK"
 nix shell nixpkgs#esphome -c esphome "$@"

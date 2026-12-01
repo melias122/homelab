@@ -90,7 +90,8 @@ over SSH. Consequences worth remembering:
   no background essays. Prefer trimming a comment to padding it.
 - Secrets are never plaintext in the repo. Add to `secrets/secrets.nix` → `make edit-secret
   name=<x>` → reference via `config.age.secrets.<x>.path` (decrypted to `/run/agenix`).
-  Secrets used only from the laptop (work creds, `hue-shelly-key`) list `users` as recipients.
+  Laptop-only secrets (Shelly, ESPHome, Wi-Fi, work) go to `private/` instead:
+  `make edit-secret name=private/<x>`, recipients `users`.
 - Home Assistant: UI/config-flow integrations live in `.storage` on the server (backed up by
   restic, not in git); only YAML-only bits go into `services.home-assistant.config`. New
   integrations usually just need an entry in `extraComponents`.
@@ -128,7 +129,7 @@ checks, read-only API probes).
   (e.g. mastertherm.online in the browser pane).
 - Long HTTP jobs from the Mac over the tailnet can hang half-open — run them on the server.
 - agenix: non-TTY `agenix -e` ignores `EDITOR` and reads plaintext from stdin (pipe it in);
-  `agenix -d` must run with cwd `secrets/`.
+  `agenix -d` must run with cwd `secrets/` (or `private/`).
 - Third site `router-ubytovna` (192.168.3.0/24) is an EdgeRouter X with EdgeOS, not in this
   repo: `ssh melias122@100.113.41.170` (tailnet), `sudo tailscale`, Tailscale persisted in
   `/config/tailscale` + a post-config.d hook. Always `commit-confirm` → `confirm` → `save`.

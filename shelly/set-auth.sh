@@ -26,8 +26,8 @@ DEVICES=(
   10.1.20.79 # zaluzia-chodba-poschodie-balkon
 )
 
-PASS=$(cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
-[ -n "$PASS" ] || { echo "failed to decrypt secrets/shelly-auth.age" >&2; exit 1; }
+PASS=$(cd "$REPO/private" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
+[ -n "$PASS" ] || { echo "failed to decrypt private/shelly-auth.age" >&2; exit 1; }
 
 for ip in "${DEVICES[@]}"; do
   # /shelly answers without auth even once auth is on.

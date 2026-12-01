@@ -10,11 +10,11 @@ SHELLY=10.1.20.70 # shellyplus1pm-d4d4da3595f4 (pracovna), reserved in router-ho
 SCRIPT_ID=1
 SRC="$REPO/shelly/pracovna-hue-toggle.js"
 
-KEY=$(cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d hue-shelly-key.age -i ~/.ssh/id_ed25519 2>/dev/null)
-[ -n "$KEY" ] || { echo "failed to decrypt secrets/hue-shelly-key.age" >&2; exit 1; }
+KEY=$(cd "$REPO/private" && nix run github:ryantm/agenix/0.15.0 -- -d hue-shelly-key.age -i ~/.ssh/id_ed25519 2>/dev/null)
+[ -n "$KEY" ] || { echo "failed to decrypt private/hue-shelly-key.age" >&2; exit 1; }
 
-PASS=$(cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
-[ -n "$PASS" ] || { echo "failed to decrypt secrets/shelly-auth.age" >&2; exit 1; }
+PASS=$(cd "$REPO/private" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
+[ -n "$PASS" ] || { echo "failed to decrypt private/shelly-auth.age" >&2; exit 1; }
 
 shelly_auth "$SHELLY" "$PASS"
 

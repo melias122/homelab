@@ -9,11 +9,11 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO/shelly/rpc.sh"
 
-dec() { (cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d "$1" -i ~/.ssh/id_ed25519 2>/dev/null); }
+dec() { (cd "$REPO/private" && nix run github:ryantm/agenix/0.15.0 -- -d "$1" -i ~/.ssh/id_ed25519 2>/dev/null); }
 PASS=$(dec shelly-auth.age)
 TON=$(dec wifi-ton618.age)
 MAIN=$(dec wifi-main.age)
-[ -n "$PASS" ] && [ -n "$TON" ] && [ -n "$MAIN" ] || { echo "failed to decrypt secrets" >&2; exit 1; }
+[ -n "$PASS" ] && [ -n "$TON" ] && [ -n "$MAIN" ] || { echo "failed to decrypt private/ secrets" >&2; exit 1; }
 
 # Via env, not argv: keeps the PSKs out of the process list.
 body=$(TON="$TON" MAIN="$MAIN" jq -nc '{id:1, method:"WiFi.SetConfig", params:{config:{

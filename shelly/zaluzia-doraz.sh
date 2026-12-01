@@ -20,8 +20,8 @@ DEVICES=(
 )
 [ $# -gt 0 ] && DEVICES=("$@")
 
-PASS=$(cd "$REPO/secrets" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
-[ -n "$PASS" ] || { echo "failed to decrypt secrets/shelly-auth.age" >&2; exit 1; }
+PASS=$(cd "$REPO/private" && nix run github:ryantm/agenix/0.15.0 -- -d shelly-auth.age -i ~/.ssh/id_ed25519 2>/dev/null)
+[ -n "$PASS" ] || { echo "failed to decrypt private/shelly-auth.age" >&2; exit 1; }
 
 # shelly_rpc inside $(...) runs in a subshell and loses the nonce count, so
 # every call here gets a fresh nonce.
