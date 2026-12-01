@@ -98,6 +98,9 @@ over SSH. Consequences worth remembering:
 - Repo and dashboard text describe what is applied (offsets, pins, workarounds), never
   "checked, nothing to change" results.
 - The repo is public: no personal data (finance, people, phone MACs, home coordinates).
+  That includes comments, examples, regexes and commit messages: use placeholders
+  (`<CITY>`, `<IBAN>`), never values from real data. Private specifics go to private
+  notes, not into this file.
 
 ## Operating notes
 
