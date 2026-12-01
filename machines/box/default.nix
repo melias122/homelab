@@ -119,6 +119,14 @@
 
   services.fstrim.enable = true;
 
+  # launcher.keychron.com talks WebHID; hidraw nodes are root-only without this.
+  # Must sort before 73-seat-late.rules, so extraRules (99-local) is too late for uaccess.
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-keychron.rules" ''
+      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
+    '')
+  ];
+
   services.kanata.enable = true;
   services.kanata.keyboards.box = {
     config = ''

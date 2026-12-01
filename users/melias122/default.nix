@@ -90,6 +90,10 @@
         "appindicatorsupport@rgcjonas.gmail.com"
       ];
     };
+    # Pointer speed follows mouse DPI only; tune it in the Keychron profiles.
+    "org/gnome/desktop/peripherals/mouse" = {
+      accel-profile = "flat";
+    };
   };
 
   programs = {
