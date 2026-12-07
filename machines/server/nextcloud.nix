@@ -11,6 +11,8 @@
     maxUploadSize = "16G";
     configureRedis = true;
     config.dbtype = "sqlite";
+    # UTC hour; heavy background jobs run 01:00–05:00 CET, after the restic backups.
+    settings.maintenance_window_start = 0;
   };
 
   services.nginx.virtualHosts.${config.services.nextcloud.hostName} = {
