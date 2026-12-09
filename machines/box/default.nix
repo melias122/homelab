@@ -45,6 +45,9 @@
 
   networking.hostName = "box";
 
+  # Not on the personal tailnet; vault.elias.sx's vhost admits this host's LAN IP.
+  networking.hosts."192.168.1.45" = [ "vault.elias.sx" ];
+
   networking.networkmanager = {
     enable = true;
     plugins = with pkgs; [
