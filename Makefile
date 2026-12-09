@@ -46,5 +46,9 @@ set-shelly-auth:
 edit-secret:
 	cd $(if $(findstring /,$(name)),$(dir $(name)),secrets) && nix run github:ryantm/agenix/0.15.0 -- -e $(notdir $(name)).age -i ~/.ssh/id_ed25519
 
+# words=<n> (default 6, ~77 bits), EFF wordlist.
+passphrase:
+	nix-shell -p diceware --run 'diceware -n $(or $(words),6) -d - --no-caps'
+
 rekey-secrets:
 	for d in secrets private; do [ ! -d $$d ] || (cd $$d && nix run github:ryantm/agenix/0.15.0 -- --rekey -i ~/.ssh/id_ed25519) || exit 1; done
