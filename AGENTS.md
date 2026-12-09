@@ -95,7 +95,7 @@ over SSH. Consequences worth remembering:
 - Home Assistant: UI/config-flow integrations live in `.storage` on the server (backed up by
   restic, not in git); only YAML-only bits go into `services.home-assistant.config`. New
   integrations usually just need an entry in `extraComponents`.
-- Backups: `restic.local` → `/backup/restic` daily, `restic.b2` → Backblaze monthly. Both
+- Backups: `restic.local` → `/backup/restic` daily, `restic.b2` → Backblaze weekly. Both
   cover `/pool` + state outside it git can't restore (`/var/lib/hass`, `samba`, `caddy`).
 - Repo and dashboard text describe what is applied (offsets, pins, workarounds), never
   "checked, nothing to change" results.
