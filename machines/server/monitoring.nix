@@ -211,6 +211,7 @@ in
             "https://nextcloud.elias.sx"
             "https://frigate.elias.sx"
             "https://unifi.elias.sx"
+            "https://vault.elias.sx/alive"
           ];
         }];
         relabel_configs = blackboxRelabel;

@@ -19,6 +19,7 @@
         "/var/lib/samba"
         "/var/lib/caddy"
         "/var/lib/firefly-iii"
+        "/var/backup/vaultwarden"
 
         # Heat pump history on nvme/prometheus. Not in b2: compaction keeps rewriting blocks.
         "/var/lib/prometheus2"
@@ -53,6 +54,7 @@
         "/pool"
         "/var/lib/hass"
         "/var/lib/firefly-iii"
+        "/var/backup/vaultwarden"
       ];
       extraBackupArgs = [
         "--retry-lock=1h"

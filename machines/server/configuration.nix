@@ -25,6 +25,7 @@
       ./restic.nix
       ./timemachine.nix
       ./unifi.nix
+      ./vaultwarden.nix
     ];
 
   hardware.cpu.intel.updateMicrocode = true;
@@ -86,6 +87,8 @@
     "/var/lib/unifi" = nvme "unifi";
     # SQLite rollback journal: GBs written and 1–20 s fsync per API PUT on the SSD.
     "/var/lib/firefly-iii" = nvme "firefly-iii";
+    # Not write-heavy, but the password vault shouldn't sit on a single worn SSD.
+    "/var/lib/bitwarden_rs" = nvme "vaultwarden";
   };
 
   networking = {
