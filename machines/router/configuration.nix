@@ -6,6 +6,7 @@
       ./hardware-configuration.nix
 
       ../../roles/common.nix
+      ../../services/bmc.nix
       ../../services/node-exporter.nix
       ../../services/postfix.nix
       ../../services/upgrade.nix
@@ -17,6 +18,8 @@
     ];
 
   hardware.cpu.intel.updateMicrocode = true;
+
+  bmc.address = "192.168.99.12";
 
   boot = {
     loader.grub = {

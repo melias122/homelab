@@ -143,7 +143,9 @@ checks, read-only API probes).
   NVMe mirror, `backup` = restic spinner, `frigate` = recordings only, not backed up. Don't
   suggest special-vdev rewrites, L2ARC, SLOG or RAM for ARC.
 - `net.ipv4.ip_nonlocal_bind = 1` lets tailnet-bound services start before tailscale0.
-- BMC power-restore policy is `always-on` on server and both routers (`ipmitool chassis status`).
+- BMC (server, both routers): dedicated IPMI port, static `192.168.99.10/.11/.12`, no gateway,
+  enforced at boot by `services/bmc.nix`; normally unplugged — cable a laptop (`192.168.99.2/24`)
+  and `ipmitool -I lanplus -H …`. Power-restore policy `always-on` (`ipmitool chassis status`).
 - Tailscale: never advertise home-LAN IPs from router-home — the server accepts routes and would
   reach its own LAN through the tailnet (broke UniFi adoption). Remote APs adopt via L3 inform
   through Caddy's `http://unifi.elias.sx` vhost.
