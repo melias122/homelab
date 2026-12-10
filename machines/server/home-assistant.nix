@@ -28,8 +28,12 @@ let
   manualDurationOf = b: b.manualDuration or "02:00:00";
   # Sun elevations. Closing at sunset left it light outside (18:30 on
   # 2026-09-30); at -5° (18:56 that day) it's nearly dark and no light gets in.
+  # Winter evenings (overcast) are dark sooner: -5° was 16:27 on 2026-12-10,
+  # too late. Jinja: -3° at the winter solstice … -5° at the summer one.
+  duskElevation = "(-4 - cos(2 * pi * ((now().strftime('%j') | int) - 172) / 365))";
+  # Before solar midnight, so morning elevations below it don't count.
+  isDusk = "(state_attr('sun.sun', 'elevation') | float(0) < ${duskElevation} and not state_attr('sun.sun', 'rising'))";
   # Tilt from civil dawn, before that it's still dark.
-  duskElevation = -5;
   dawnElevation = -6;
   # Jinja expression, zero-padded HH:MM: 06:30 Mon–Fri, 07:00 Sat/Sun.
   morningAt = "('07:00' if now().weekday() >= 5 else '06:30')";
@@ -241,10 +245,17 @@ let
   mkSunset = b: {
     id = "${b.key}_zapad";
     alias = "${b.label}: dole po zotmení";
+    # The dusk trigger fires once; a manual timer running past it would leave
+    # the blind open all night, so its expiry catches up (evening only). Not
+    # for a custom manualDuration: hsportal's is meant to skip the evening.
     triggers = [
-      { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = duskElevation; }
+      { trigger = "template"; value_template = "{{ ${isDusk} }}"; }
+    ] ++ lib.optional (!(b ? manualDuration))
+      { trigger = "state"; entity_id = manualTimer b; from = "active"; to = "idle"; };
+    conditions = [
+      (manualIdle b)
+      { condition = "template"; value_template = "{{ ${isDusk} }}"; }
     ];
-    conditions = [ (manualIdle b) ];
     actions = [
       { action = "cover.close_cover"; target.entity_id = b.cover; }
     ];
@@ -589,7 +600,7 @@ let
     id = "svetlo_schody_orientacne_zotmenie_polnoc";
     alias = "Orientačné svetlo schody a vonkajšie osvetlenie: po zotmení do polnoci, schody aj od 5:00 do svitania";
     triggers = [
-      { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; below = duskElevation; id = "zotmenie"; }
+      { trigger = "template"; value_template = "{{ ${isDusk} }}"; id = "zotmenie"; }
       { trigger = "time"; at = "00:00:00"; id = "polnoc"; }
       { trigger = "time"; at = "05:00:00"; id = "rano"; }
       { trigger = "numeric_state"; entity_id = "sun.sun"; attribute = "elevation"; above = dawnElevation; id = "svitanie"; }
@@ -607,7 +618,7 @@ let
             action = ''
               {%- set e = state_attr('sun.sun', 'elevation') | float(0) %}
               {%- set t = now().strftime('%H:%M') %}
-              {%- set evening = t >= '12:00' and e < ${toString duskElevation} %}
+              {%- set evening = t >= '12:00' and e < ${duskElevation} %}
               {%- set morning = trigger.entity_id.startswith('light.') and '05:00' <= t < '12:00'
                     and (e < ${toString dawnElevation} or t < ${morningAt}) -%}
               homeassistant.turn_{{ 'on' if evening or morning else 'off' }}'';
