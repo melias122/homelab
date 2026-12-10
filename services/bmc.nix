@@ -7,7 +7,7 @@ let
 in
 {
   options.bmc.address = lib.mkOption {
-    type = lib.types.str;
+    type = lib.types.strMatching "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+";
     description = "Static BMC address in 192.168.99.0/24 (direct laptop cable, no gateway).";
   };
 
@@ -22,14 +22,18 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        TimeoutStartSec = "5min";
       };
       script = ''
-        reset=
         # Supermicro LAN interface: 00 dedicated, 01 shared, 02 failover.
-        if [ "$(ipmitool raw 0x30 0x70 0x0c 0 | tr -d ' ')" != 00 ]; then
+        # Plain assignment: set -e aborts on a failed read instead of writing blind.
+        mode=$(ipmitool raw 0x30 0x70 0x0c 0)
+        if [ "''${mode// /}" != 00 ]; then
           echo "lan mode -> dedicated"
           ipmitool raw 0x30 0x70 0x0c 1 0
-          reset=1
+          # Mode applies only after a reset and the next run already reads 00, so reset
+          # even if a lan set fails. EBUSY for ~40 s afterwards.
+          trap 'ipmitool mc reset cold' EXIT
         fi
 
         lan=$(ipmitool lan print 1)
@@ -41,9 +45,6 @@ in
         [ "$(get 'Subnet Mask')" = 255.255.255.0 ] || put 'Subnet Mask' 255.255.255.0 netmask 255.255.255.0
         [ "$(get 'Default Gateway IP')" = 0.0.0.0 ] || put 'Default Gateway IP' 0.0.0.0 defgw ipaddr 0.0.0.0
         [ "$(get '802.1q VLAN ID')" = Disabled ] || put '802.1q VLAN ID' Disabled vlan id off
-
-        # Last: the BMC answers EBUSY for ~40 s afterwards.
-        if [ -n "$reset" ]; then ipmitool mc reset cold; fi
       '';
     };
   };
