@@ -1,6 +1,20 @@
 { config, pkgs, ... }:
 
+let
+  nextcloudDb = "${config.services.nextcloud.datadir}/data/nextcloud.db";
+  # Consistent copy of the live sqlite DB (a plain copy can be torn). Temp file + mv:
+  # local and b2 both start Monday 00:00.
+  nextcloudDbDump = ''
+    set -eu
+    tmp=$(mktemp /var/backup/nextcloud/.nextcloud.db.XXXXXX)
+    trap 'rm -f "$tmp"' EXIT
+    ${pkgs.sqlite}/bin/sqlite3 -cmd '.timeout 60000' ${nextcloudDb} "VACUUM INTO '$tmp'"
+    mv "$tmp" /var/backup/nextcloud/nextcloud.db
+  '';
+in
 {
+  systemd.tmpfiles.rules = [ "d /var/backup/nextcloud 0700 root root -" ];
+
   age.secrets = {
     restic-password.file = ../../secrets/restic-password.age;
     restic-b2-env.file = ../../secrets/restic-b2-env.age;
@@ -20,10 +34,13 @@
         "/var/lib/caddy"
         "/var/lib/firefly-iii"
         "/var/backup/vaultwarden"
+        "/var/backup/nextcloud/nextcloud.db"
 
         # Heat pump history on nvme/prometheus. Not in b2: compaction keeps rewriting blocks.
         "/var/lib/prometheus2"
       ];
+      exclude = [ "${nextcloudDb}*" ];
+      backupPrepareCommand = nextcloudDbDump;
       pruneOpts = [
         "--keep-daily 14"
         "--keep-weekly 8"
@@ -55,7 +72,10 @@
         "/var/lib/hass"
         "/var/lib/firefly-iii"
         "/var/backup/vaultwarden"
+        "/var/backup/nextcloud/nextcloud.db"
       ];
+      exclude = [ "${nextcloudDb}*" ];
+      backupPrepareCommand = nextcloudDbDump;
       extraBackupArgs = [
         "--retry-lock=1h"
 

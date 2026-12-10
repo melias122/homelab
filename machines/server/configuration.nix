@@ -146,6 +146,9 @@
     };
   };
 
+  # A short press on the case button powered it off (kids). Holding it still forces power-off.
+  services.logind.settings.Login.HandlePowerKey = "ignore";
+
   services.tailscale.extraSetFlags = [
     "--accept-routes"
   ];
