@@ -954,6 +954,23 @@ let
       { action = "switch.turn_off"; target.entity_id = "switch.zasuvka_technicka_obehove_cerpadlo_tuv"; }
     ];
   };
+
+  # One falling edge per absence, even when both phones arrive together.
+  tuvPrichod = {
+    id = "obehove_cerpadlo_tuv_prichod";
+    alias = "Obehové čerpadlo TÚV: prvý návrat domov po 30 min";
+    triggers = [
+      { trigger = "state"; entity_id = "binary_sensor.nikto_doma_30_min"; from = "on"; to = "off"; }
+    ];
+    conditions = [
+      { condition = "state"; entity_id = [ "person.641" "person.lulu" ]; match = "any"; state = "home"; }
+      { condition = "state"; entity_id = "switch.zasuvka_technicka_obehove_cerpadlo_tuv"; state = "off"; }
+    ];
+    actions = [
+      # Shelly caps HA runs at 36 °C on the return or 15 min.
+      { action = "switch.turn_on"; target.entity_id = "switch.zasuvka_technicka_obehove_cerpadlo_tuv"; }
+    ];
+  };
 in
 {
   services.home-assistant = {
@@ -1145,6 +1162,11 @@ in
           # Each tilt re-references the slats, so no reacting to a single gap in the clouds.
           delay_on = "00:02:00";
           delay_off = "00:05:00";
+        } {
+          name = "Nikto doma 30 min";
+          unique_id = "nikto_doma_30_min";
+          state = "{{ is_state('person.641', 'not_home') and is_state('person.lulu', 'not_home') }}";
+          delay_on = "00:30:00";
         }];
       }];
 
@@ -1177,6 +1199,7 @@ in
         zavlahaRainSkip
         zavlahaStuck
         tuvNiktoDoma
+        tuvPrichod
       ];
       scene = "!include scenes.yaml";
       script = "!include scripts.yaml";

@@ -194,7 +194,8 @@ checks, read-only API probes).
   logger `.87` has no local Modbus. Keep TOU slot SOC above Batt Low, else it hunts at the floor.
   Pack SOH/cycles (≥ 0x2710) are not readable over RS485.
 - TÚV circulation: the schedule lives on the Shelly (`shelly/cerpadlo-tuv-schedule.sh`) plus a
-  stop script (`shelly/cerpadlo-tuv-stop.js`); HA only cuts runs when nobody is home.
+  stop script (`shelly/cerpadlo-tuv-stop.js`); HA cuts runs when nobody is home and starts
+  one on the first arrival after both people were away for 30 min.
 
 ### Decided — don't re-propose
 
