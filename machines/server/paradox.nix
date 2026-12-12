@@ -104,7 +104,7 @@ in
     }];
 
     # Dashboard wrapper: arm in one tap, disarm only with the code. PAI's code
-    # option would require it for arming too (the reminder notification arms).
+    # option would require it for automatic arming too.
     # HA checks the code; the panel never sees it.
     alarm_control_panel = [{
       name = "Alarm";
