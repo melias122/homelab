@@ -7,6 +7,7 @@
 
       ../../roles/common.nix
       ../../services/bmc.nix
+      ../../services/no-turbo.nix
       ../../services/node-exporter.nix
      ../../services/postfix.nix
       ../../services/upgrade.nix
