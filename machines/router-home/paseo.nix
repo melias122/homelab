@@ -1,21 +1,32 @@
-{ config, ... }:
-
-# Paseo daemon on box, exported to the tailnet: box's own Tailscale is sometimes on another tailnet.
-# Connect to router-home.robin-shark.ts.net:6767 (box allows *.ts.net Host headers).
 {
-  systemd.sockets.paseo-proxy = {
-    wantedBy = [ "sockets.target" ];
-    listenStreams = [ "100.102.118.15:6767" ];
-    # Tailnet IP may not exist yet at boot.
-    socketConfig.FreeBind = true;
+  # Box sometimes uses the work tailnet. Keep the personal endpoint on router-home.
+  services.haproxy = {
+    enable = true;
+    config = ''
+      global
+        maxconn 64
+
+      listen paseo
+        mode tcp
+        bind 100.102.118.15:6767
+        timeout connect 5s
+        timeout client 1h
+        timeout server 1h
+        # Sleeping clients can leave half-closed WebSockets behind.
+        timeout client-fin 30s
+        timeout server-fin 30s
+        server box 192.168.1.100:6767
+    '';
   };
 
-  systemd.services.paseo-proxy = {
-    requires = [ "paseo-proxy.socket" ];
-    after = [ "paseo-proxy.socket" ];
+  systemd.services.haproxy = {
+    after = [ "tailscaled.service" ];
+    # Retry the bind until Tailscale has assigned the address.
+    startLimitIntervalSec = 0;
     serviceConfig = {
-      ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd 192.168.1.100:6767";
-      DynamicUser = true;
+      RestartSec = "5s";
+      # A stuck proxy previously saturated a core and overheated the router.
+      CPUQuota = "10%";
     };
   };
 }
