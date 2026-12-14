@@ -29,6 +29,7 @@
     natscli
     kodi
     libreoffice
+    agents.codex
     agents.paseo
     agents.paseo-desktop
     agents.pi
