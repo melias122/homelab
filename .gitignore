@@ -17,3 +17,6 @@ result-*
 
 # Python
 __pycache__/
+
+# Superpowers specs/plans
+docs/superpowers/
