@@ -1,5 +1,9 @@
 { config, pkgs, lib, ... }:
 
+let
+  proxyPorts = "-p tcp -m multiport --dports 6767,3773";
+  tailnetDrop = "INPUT -i tailscale0 ${proxyPorts} -j DROP";
+in
 {
   imports =
     [
@@ -110,10 +114,19 @@
   ];
 
   networking.firewall.enable = true;
-  # Paseo (users/melias122, no password): personal tailnet reaches it via router-home's
-  # paseo-proxy (from 192.168.1.1). Not tailscale0: that's often the work tailnet.
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -i enp8s0 -s 192.168.1.1 -p tcp --dport 6767 -j nixos-fw-accept
+    # Tailscale accepts tailscale0 before nixos-fw. Drop direct Paseo/T3 traffic in mangle first.
+    for cmd in iptables ip6tables; do
+      "$cmd" -w -t mangle -C ${tailnetDrop} 2>/dev/null || "$cmd" -w -t mangle -A ${tailnetDrop}
+    done
+    # Personal tailnet via router-home's HAProxy.
+    iptables -A nixos-fw -i enp8s0 -s 192.168.1.1 ${proxyPorts} -j nixos-fw-accept
+  '';
+  # extraStopCommands also runs on reload, which would briefly expose both ports.
+  systemd.services.firewall.postStop = ''
+    for cmd in iptables ip6tables; do
+      "$cmd" -w -t mangle -D ${tailnetDrop} 2>/dev/null || true
+    done
   '';
 
   # Also enables AMD microcode updates.

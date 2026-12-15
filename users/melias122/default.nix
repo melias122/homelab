@@ -33,6 +33,15 @@
     agents.paseo
     agents.paseo-desktop
     agents.pi
+    agents.t3code
+    # t3 pair advertises box's own addresses, unreachable from the personal tailnet.
+    (writeShellScriptBin "t3-pair" ''
+      set -eo pipefail
+      url=$(${agents.t3code}/bin/t3 auth pairing create --base-dir "$HOME/.t3-desktop" \
+        --base-url http://100.102.118.15:3773 --ttl 5m --json | ${jq}/bin/jq -er .pairUrl)
+      printf '%s' "$url" | ${qrencode}/bin/qrencode -t ANSIUTF8
+      printf '%s\n' "$url"
+    '')
     ripgrep
     thunderbird
     vlc
@@ -64,6 +73,43 @@
 
   home.file = {
     ".editorconfig".source = ./home/.editorconfig;
+  };
+
+  # Only the systemd service should own the server database.
+  home.sessionVariables.T3CODE_HOME = "${config.home.homeDirectory}/.t3-desktop";
+  xdg.desktopEntries.t3-box = let
+    launcher = pkgs.writeShellScript "t3-box" ''
+      set -eu
+      export T3CODE_HOME="${config.home.sessionVariables.T3CODE_HOME}"
+      settings="$T3CODE_HOME/userdata"
+      ${pkgs.coreutils}/bin/mkdir -p "$settings"
+
+      # T3 rewrites both files, so merge our preferences before each launch.
+      update_settings() {
+        local file="$settings/$1" tmp
+        tmp=$(${pkgs.coreutils}/bin/mktemp "$file.XXXXXX")
+        if [ -s "$file" ]; then
+          ${pkgs.jq}/bin/jq -e "$2" "$file" > "$tmp"
+        else
+          ${pkgs.jq}/bin/jq -en "$2" > "$tmp"
+        fi
+        ${pkgs.coreutils}/bin/mv "$tmp" "$file"
+      }
+
+      update_settings desktop-settings.json '.localEnvironmentEnabled = false'
+      update_settings client-settings.json '
+        .boringSidebarEnabled = true
+        | .chatWidth = "wide"
+        | .browserLinkTarget = "system"
+        | .pullRequestLinksOpenInApp = false'
+      exec ${agents.t3code-desktop}/bin/t3code-desktop "$@"
+    '';
+  in {
+    name = "T3 Code (box)";
+    exec = "${launcher} %U";
+    settings.StartupWMClass = "com.t3tools.T3Code";
+    icon = "${agents.t3code.unwrapped}/libexec/t3code/apps/server/dist/client/icon-192x192.png";
+    categories = [ "Development" ];
   };
 
   xdg.configFile = {
@@ -180,6 +226,23 @@
     ${pkgs.jq}/bin/jq '.settings.daemon.manageBuiltInDaemon = false
       | .migrations.legacyRendererSettingsImported = true' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
   '';
+
+  systemd.user.services.t3code = {
+    Unit = {
+      Description = "T3 Code server";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${agents.t3code}/bin/t3 serve --base-dir %h/.t3-desktop --lan --port 3773";
+      WorkingDirectory = "%h";
+      # Startup output includes a one-time pairing token.
+      StandardOutput = "null";
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
 
   programs.home-manager.enable = true;
   home.username = "melias122";

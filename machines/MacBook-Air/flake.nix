@@ -71,6 +71,7 @@
                   "opencode-desktop"
                   "paseo"
                   "redis-insight"
+                  "t3-code"
                   "tailscale-app"
                   "the-unarchiver"
                   "visual-studio-code"
