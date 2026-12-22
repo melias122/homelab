@@ -84,7 +84,7 @@
       settings="$T3CODE_HOME/userdata"
       ${pkgs.coreutils}/bin/mkdir -p "$settings"
 
-      # T3 rewrites both files, so merge our preferences before each launch.
+      # T3 rewrites these files, so merge our preferences before each launch.
       update_settings() {
         local file="$settings/$1" tmp
         tmp=$(${pkgs.coreutils}/bin/mktemp "$file.XXXXXX")
@@ -98,10 +98,15 @@
 
       update_settings desktop-settings.json '.localEnvironmentEnabled = false'
       update_settings client-settings.json '
-        .boringSidebarEnabled = true
+        .toolCallVisibility = "zen"
+        | .boringSidebarEnabled = false
+        | .sidebarWorkingShelfEnabled = true
         | .chatWidth = "wide"
         | .browserLinkTarget = "system"
         | .pullRequestLinksOpenInApp = false'
+      update_settings settings.json '
+        .sidebarAutoSettleAfterDays = 3
+        | .sidebarAutoSettleKeepPullRequests = true'
       exec ${agents.t3code-desktop}/bin/t3code-desktop "$@"
     '';
   in {
