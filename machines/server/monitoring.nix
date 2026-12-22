@@ -128,17 +128,6 @@ in
     };
   };
 
-  # Without a seed the staleness alerts fire (or stay blind) until the first timer run.
-  system.activationScripts.monitoring-stamps.text = ''
-    mkdir -p ${textfileDir}
-    for repo in local b2; do
-      f="${textfileDir}/restic-$repo.prom"
-      if [ ! -e "$f" ]; then
-        printf 'restic_backup_last_success_seconds{repo="%s"} %s\n' "$repo" "$(date +%s)" > "$f"
-      fi
-    done
-  '';
-
   systemd.services."restic-backups-local".serviceConfig.ExecStartPost = "${resticStamp} local";
   systemd.services."restic-backups-b2".serviceConfig.ExecStartPost = "${resticStamp} b2";
 

@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports =
@@ -135,6 +135,23 @@
       enable = true;
       recipient = "martin@elias.sx";
     };
+    # Short test every Saturday 02:00, long one from the 10th, one disk a day; clear of
+    # the scrub on the 1st and the midnight backups.
+    defaults.autodetected = "-a -s (S/../../6/02|L/../10/./04:024)";
+  };
+
+  # Local undo for the state that changes daily; restic covers disk loss.
+  services.sanoid = {
+    enable = true;
+    datasets = lib.genAttrs [ "nvme/hass" "pool/nextcloud-new" ] (_: {
+      hourly = 24;
+      daily = 14;
+      weekly = 8;
+      monthly = 0;
+      yearly = 0;
+      autosnap = true;
+      autoprune = true;
+    });
   };
 
   services.zfs = {

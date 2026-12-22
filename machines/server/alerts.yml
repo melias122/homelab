@@ -103,6 +103,42 @@ groups:
 
   - name: smart
     rules:
+      # By serial number: sdX and nvmeXn1 names swap between boots.
+      - record: disk:media_errors
+        expr: >-
+          sum by (instance, serial_number, model_name) (smartctl_device_media_errors
+          * on (instance, device) group_left (serial_number, model_name) smartctl_device)
+
+      - record: disk:reallocated_sectors
+        expr: >-
+          sum by (instance, serial_number, model_name) (
+          smartctl_device_attribute{attribute_name="Reallocated_Sector_Ct", attribute_value_type="raw"}
+          * on (instance, device) group_left (serial_number, model_name) smartctl_device)
+
+      # On growth: the 970 EVO has carried 36 media errors for months.
+      - alert: DiskErrorsGrowing
+        expr: increase(disk:media_errors[7d]) > 0 or increase(disk:reallocated_sectors[7d]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.model_name }} ({{ $labels.serial_number }}) logged new media errors or reallocated sectors"
+
+      - alert: DiskSectorsUnreadable
+        expr: smartctl_device_attribute{attribute_name=~"Current_Pending_Sector|Offline_Uncorrectable", attribute_value_type="raw"} > 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }}: {{ $labels.attribute_name }} is {{ $value }}"
+
+      - alert: NvmeCriticalWarning
+        expr: smartctl_device_critical_warning != 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.device }} reports NVMe critical warning {{ $value }}"
+
       - alert: SmartStatusFailed
         expr: smartctl_device_smart_status == 0
         for: 5m
@@ -204,12 +240,21 @@ groups:
           summary: "Local restic backup has not succeeded for over 26 hours"
 
       - alert: ResticBackupStaleB2
-        expr: time() - restic_backup_last_success_seconds{repo="b2"} > 35 * 86400
+        expr: time() - restic_backup_last_success_seconds{repo="b2"} > 9 * 86400
         for: 30m
         labels:
           severity: warning
         annotations:
-          summary: "B2 restic backup has not succeeded for over 35 days"
+          summary: "B2 restic backup has not succeeded for over 9 days"
+
+      # The stamps are written only by a successful backup; missing = root disk was lost or no run yet.
+      - alert: ResticBackupStampMissing
+        expr: absent(restic_backup_last_success_seconds{repo="local"}) or absent(restic_backup_last_success_seconds{repo="b2"})
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "No recorded successful {{ $labels.repo }} restic backup"
 
       - alert: ZfsScrubTooOld
         expr: time() - zfs_last_scrub_seconds > 45 * 86400
