@@ -30,8 +30,6 @@
     kodi
     libreoffice
     agents.codex
-    agents.paseo
-    agents.paseo-desktop
     agents.pi
     agents.t3code
     # t3 pair advertises box's own addresses, unreachable from the personal tailnet.
@@ -202,36 +200,8 @@
     };
   };
 
-  # No password: box firewall admits 6767 only from router-home (its paseo-proxy on the personal tailnet).
+  # Reachable only from router-home (box firewall), whose HAProxy serves the personal tailnet.
   # graphical-session: GNOME has imported PATH / SSH_AUTH_SOCK into the user manager by then.
-  systemd.user.services.paseo = {
-    Unit = {
-      Description = "Paseo daemon";
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${agents.paseo}/bin/paseo daemon run";
-      Environment = [
-        "PASEO_LISTEN=0.0.0.0:6767"
-        "PASEO_HOSTNAMES=.ts.net,box"
-      ];
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
-
-  # Desktop app must not start its own daemon (it would take 6767 from the service above).
-  # Patched, not home.file: the app rewrites this file via rename, replacing any symlink.
-  home.activation.paseoDesktopSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    f=${config.xdg.configHome}/Paseo/desktop-settings.json
-    mkdir -p "$(dirname "$f")"
-    [ -s "$f" ] || echo '{"version":1}' > "$f"
-    # legacyRendererSettingsImported: otherwise the app may merge old renderer settings over the flag.
-    ${pkgs.jq}/bin/jq '.settings.daemon.manageBuiltInDaemon = false
-      | .migrations.legacyRendererSettingsImported = true' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-  '';
-
   systemd.user.services.t3code = {
     Unit = {
       Description = "T3 Code server";

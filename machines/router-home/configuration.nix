@@ -15,7 +15,7 @@
      ./blocky.nix
       ./dhcpd4.nix
       ./nftables.nix
-      ./paseo.nix
+      ./t3-proxy.nix
       ./pppd.nix
     ];
 

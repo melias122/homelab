@@ -15,10 +15,6 @@
         timeout client-fin 30s
         timeout server-fin 30s
 
-      listen paseo
-        bind 100.102.118.15:6767
-        server box 192.168.1.100:6767
-
       listen t3code
         bind 100.102.118.15:3773
         server box 192.168.1.100:3773

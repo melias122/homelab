@@ -1,8 +1,8 @@
 { config, pkgs, lib, ... }:
 
 let
-  proxyPorts = "-p tcp -m multiport --dports 6767,3773";
-  tailnetDrop = "INPUT -i tailscale0 ${proxyPorts} -j DROP";
+  proxyPort = "-p tcp --dport 3773";
+  tailnetDrop = "INPUT -i tailscale0 ${proxyPort} -j DROP";
 in
 {
   imports =
@@ -115,14 +115,14 @@ in
 
   networking.firewall.enable = true;
   networking.firewall.extraCommands = ''
-    # Tailscale accepts tailscale0 before nixos-fw. Drop direct Paseo/T3 traffic in mangle first.
+    # Tailscale accepts tailscale0 before nixos-fw. Drop direct T3 traffic in mangle first.
     for cmd in iptables ip6tables; do
       "$cmd" -w -t mangle -C ${tailnetDrop} 2>/dev/null || "$cmd" -w -t mangle -A ${tailnetDrop}
     done
     # Personal tailnet via router-home's HAProxy.
-    iptables -A nixos-fw -i enp8s0 -s 192.168.1.1 ${proxyPorts} -j nixos-fw-accept
+    iptables -A nixos-fw -i enp8s0 -s 192.168.1.1 ${proxyPort} -j nixos-fw-accept
   '';
-  # extraStopCommands also runs on reload, which would briefly expose both ports.
+  # extraStopCommands also runs on reload, which would briefly expose the port.
   systemd.services.firewall.postStop = ''
     for cmd in iptables ip6tables; do
       "$cmd" -w -t mangle -D ${tailnetDrop} 2>/dev/null || true

@@ -69,7 +69,6 @@
                   "insomnia"
                   "moonlight"
                   "opencode-desktop"
-                  "paseo"
                   "redis-insight"
                   "t3-code"
                   "tailscale-app"
