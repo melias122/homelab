@@ -14,20 +14,28 @@ flake-update-boot-box:
 
 deploy-all: deploy-server deploy-router-home deploy-router
 
+RSYNC = rsync --exclude={'.git','flake*','*oddin*','*.tmp.md','/private'} --delete-excluded --delete
+
+# $(1) = host, $(2) = switch | boot. Lists what would change on the host and asks first.
+# Builds from the nixpkgs the host already runs: root's channel is older than what
+# autoUpgrade built, so a plain rebuild downgrades. Package updates stay with autoUpgrade.
+define deploy
+	$(RSYNC) -rlnc --out-format='%o %n' . root@$(1):/etc/nixos
+	@read -p "Deploy to $(1)? [y/N] " a && [ "$$a" = y ]
+	$(RSYNC) -avh . root@$(1):/etc/nixos
+	ssh root@$(1) 'ln -sf /etc/nixos/machines/$(1)/configuration.nix /etc/nixos/ && \
+v=$$(nixos-version | cut -d" " -f1) && \
+nixos-rebuild $(2) -I nixpkgs=https://releases.nixos.org/nixos/$$(echo $$v | cut -d. -f1,2)/nixos-$$v/nixexprs.tar.xz'
+endef
+
 deploy-server:
-	rsync -avh --exclude={'.git','flake*','*oddin*','/private'} --delete-excluded . root@server:/etc/nixos --delete
-	ssh root@server -C "ln -sf /etc/nixos/machines/server/configuration.nix /etc/nixos && \
-nixos-rebuild switch"
+	$(call deploy,server,switch)
 
 deploy-router:
-	rsync -avh --exclude={'.git','flake*','*oddin*','/private'} --delete-excluded . root@router:/etc/nixos --delete
-	ssh root@router -C "ln -sf /etc/nixos/machines/router/configuration.nix /etc/nixos/ && \
-nixos-rebuild boot"
+	$(call deploy,router,boot)
 
 deploy-router-home:
-	rsync -avh --exclude={'.git','flake*','*oddin*','/private'} --delete-excluded . root@router-home:/etc/nixos --delete
-	ssh root@router-home -C "ln -sf /etc/nixos/machines/router-home/configuration.nix /etc/nixos/ && \
-nixos-rebuild boot"
+	$(call deploy,router-home,boot)
 
 flake-switch-MacBook-Air:
 	nix flake update --flake ./machines/MacBook-Air

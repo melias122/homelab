@@ -34,8 +34,8 @@ Router deploys use `nixos-rebuild boot`, so changes land on reboot, not immediat
 
 ### Deploy workflow
 
-`make deploy-<host>` rsyncs the repo to `/etc/nixos` (`--delete`, excluding `.git`, `flake*`,
-`*oddin*`), symlinks `machines/<host>/configuration.nix` into `/etc/nixos/`, then rebuilds
+`make deploy-<host>` lists what would change, asks, rsyncs the repo to `/etc/nixos` (`--delete`,
+excluding `.git`, `flake*`, `*oddin*`, `*.tmp.md`), symlinks `machines/<host>/configuration.nix` into `/etc/nixos/`, then rebuilds
 over SSH. Consequences worth remembering:
 
 - Uncommitted changes deploy too — the working tree is the source of truth, not git.
@@ -46,8 +46,9 @@ over SSH. Consequences worth remembering:
   kernel/systemd/pppd changed; those wait for the weekly reboot (`upgrade.rebootAt`). A
   generation that fails `upgrade.healthCheck` within 10 min of boot is rolled back, recorded
   in `/var/lib/upgrade/bad` and `nixos-upgrade` fails until the channel moves on.
-- `make deploy-*` builds from root's `nix-channel` checkout, which autoUpgrade never updates →
-  run `ssh root@<host> nix-channel --update` first, or the deploy silently downgrades (Nextcloud
+- `make deploy-*` builds from the nixpkgs release the host already runs, so it only changes config;
+  packages move with autoUpgrade. A manual `nixos-rebuild` without that `-I nixpkgs=` uses root's
+  `nix-channel` checkout, which autoUpgrade never updates, and silently downgrades (Nextcloud
   then refuses and serves 503). Recovery: `systemctl start nixos-upgrade`.
 - `switch-to-configuration` exit 4 = a unit failed, the switch still happened (`systemctl --failed`).
   "Half-switched" autoUpgrade (dozens of units inactive at the same second, slow systemd reexec):
@@ -76,8 +77,14 @@ over SSH. Consequences worth remembering:
   "custom" trunks (rack-24 port 24 to the router) — allow it there. After a VLAN change, devices
   that keep their old IP need a power cycle (PoE: `cmd/devmgr power-cycle`) or a cable replug.
 - Tailnet `robin-shark.ts.net`; server = `100.98.141.25`. `firewall.enable = false` on server
-  and routers, so services are kept private by *binding to the tailnet IP* (HA, Grafana,
-  Frigate, node-exporter, nginx:54443) — never assume a firewall will save an exposed port.
+  and routers. On the server, private services (HA, Grafana, Frigate, MQTT, exporters,
+  nginx:54443) bind to the tailnet IP **and** rely on `machines/server/tailnet-guard.nix`: the
+  bind alone is reachable from the LAN, Linux answers ARP for it on `eno1`. The guard drops
+  tailnet destinations arriving on anything but `lo`, `tailscale0`, `podman0` — a second podman
+  network has to be added there. Test from router-home with `curl --interface eno1` and count
+  SYN-ACKs in `tcpdump`; a curl timeout proves nothing, the router's own `ts-input` drops replies.
+- MQTT has accounts `ha`, `frigate`, `pai` (agenix `mqtt-*`), no anonymous access: PAI disarms the
+  alarm without a code. A new client needs a user + ACL in `mosquitto.nix`.
 - Caddy terminates TLS for `*.elias.sx` via the Cloudflare DNS plugin and reverse-proxies to
   `100.98.141.25`. `router-home/blocky.nix` adds split-DNS so LAN clients without Tailscale
   resolve those names to `192.168.1.45`.
@@ -96,7 +103,9 @@ over SSH. Consequences worth remembering:
   restic, not in git); only YAML-only bits go into `services.home-assistant.config`. New
   integrations usually just need an entry in `extraComponents`.
 - Backups: `restic.local` → `/backup/restic` daily, `restic.b2` → Backblaze weekly. Both
-  cover `/pool` + state outside it git can't restore (`/var/lib/hass`, `samba`, `caddy`).
+  cover `/pool` + `statePaths` in `restic.nix` (state git can't restore, SSH host keys, tailscale);
+  only Prometheus is local-only. Live SQLite DBs go in as `/var/backup` dumps. `sanoid` snapshots
+  HA and Nextcloud hourly. Rebuilding the root disk: `docs/server-recovery.md`.
 - Repo and dashboard text describe what is applied (offsets, pins, workarounds), never
   "checked, nothing to change" results.
 - The repo is public: no personal data (finance, people, phone MACs, home coordinates).
