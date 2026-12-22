@@ -24,6 +24,9 @@ in
   "tatra-pdf-password.age".publicKeys = users ++ [ server ];
   "paradox-password.age".publicKeys = users ++ [ server ];
   "hass-secrets.age".publicKeys = users ++ [ server ];
+  "mqtt-ha.age".publicKeys = users ++ [ server ];
+  "mqtt-frigate.age".publicKeys = users ++ [ server ];
+  "mqtt-pai.age".publicKeys = users ++ [ server ];
   "vaultwarden-env.age".publicKeys = users ++ [ server ];
   "postfix-sasl.age".publicKeys = users ++ [ server router router-home ];
   "pppd-telekom.age".publicKeys = users ++ [ router ];

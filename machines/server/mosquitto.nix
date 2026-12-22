@@ -1,19 +1,36 @@
-{ ... }:
+{ config, ... }:
 
 {
-  # The HA frigate integration requires MQTT for events (streams go over go2rtc).
-  # Anonymous: no firewall on this host, the tailnet-only bind is the access
-  # control, same as frigate's internal :5000 API.
+  age.secrets = {
+    mqtt-ha.file = ../../secrets/mqtt-ha.age;
+    mqtt-frigate.file = ../../secrets/mqtt-frigate.age;
+    mqtt-pai.file = ../../secrets/mqtt-pai.age;
+  };
+
+  # The HA frigate integration requires MQTT for events (streams go over go2rtc), and
+  # PAI takes alarm commands from here without a code: tailnet-guard.nix covers the LAN,
+  # the accounts cover the rest of the tailnet.
   services.mosquitto = {
     enable = true;
     listeners = [
       {
         address = "100.98.141.25";
         port = 1883;
-        # Without the pattern ACL the default ACL denies anonymous clients everything.
-        omitPasswordAuth = true;
-        settings.allow_anonymous = true;
-        acl = [ "pattern readwrite #" ];
+        settings.allow_anonymous = false;
+        users = {
+          ha = {
+            passwordFile = config.age.secrets.mqtt-ha.path;
+            acl = [ "readwrite #" ];
+          };
+          frigate = {
+            passwordFile = config.age.secrets.mqtt-frigate.path;
+            acl = [ "readwrite frigate/#" ];
+          };
+          pai = {
+            passwordFile = config.age.secrets.mqtt-pai.path;
+            acl = [ "readwrite paradox/#" "readwrite homeassistant/#" ];
+          };
+        };
       }
     ];
   };

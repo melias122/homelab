@@ -19,6 +19,8 @@ let
 
     MQTT_ENABLE = True
     MQTT_HOST = '100.98.141.25'
+    MQTT_USERNAME = 'pai'
+    MQTT_PASSWORD = open('/run/secrets/mqtt-pai').read().strip()
     MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE = True
 
     # power (vdc/battery/dc) reads garbage on this firmware; SYNC_TIME needs 'date'.
@@ -55,6 +57,7 @@ in
     volumes = [
       "${paiConf}:/etc/pai/pai.conf:ro"
       "${config.age.secrets.paradox-password.path}:/run/secrets/paradox-password:ro"
+      "${config.age.secrets.mqtt-pai.path}:/run/secrets/mqtt-pai:ro"
     ];
 
     environment = {

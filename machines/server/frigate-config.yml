@@ -1,10 +1,11 @@
 version: 0.17-0
 
-# Required by the HA frigate integration; broker is ./mosquitto.nix, anonymous
-# because the tailnet-only bind is the access control.
+# Required by the HA frigate integration; broker is ./mosquitto.nix.
 mqtt:
   enabled: true
   host: 100.98.141.25
+  user: frigate
+  password: "{FRIGATE_MQTT_PASSWORD}"
 
 tls:
   enabled: false

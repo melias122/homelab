@@ -24,8 +24,7 @@ let
   '';
 in
 {
-  # No firewall on this host: the tailnet bind addresses are what keep every
-  # exporter and web UI off the LAN.
+  # Tailnet bind + tailnet-guard.nix keep every exporter and web UI off the LAN.
   services.prometheus.exporters.node.listenAddress = "100.98.141.25";
 
   # Explicit list: auto-discovery misses the NVMe. Namespace block device, not

@@ -15,6 +15,8 @@
       "${./frigate-config.yml}:/config.yml:ro"
       "/pool/frigate/config:/config"
       "/frigate:/media/frigate"
+      # Frigate reads /run/secrets/FRIGATE_* like env vars.
+      "${config.age.secrets.mqtt-frigate.path}:/run/secrets/FRIGATE_MQTT_PASSWORD:ro"
     ];
 
     environmentFiles = [ config.age.secrets.frigate-env.path ];
@@ -24,9 +26,9 @@
       CONFIG_FILE = "/config.yml";
     };
 
-    # No firewall on this host: the bind addresses are what keeps this off the
-    # internet. Web access goes through caddy (split-DNS covers the LAN). RTSP has
-    # no auth, so it stays off the flat LAN; only WebRTC is published there.
+    # tailnet-guard.nix keeps the tailnet binds off the LAN, the bind alone doesn't. Web
+    # access goes through caddy (split-DNS covers the LAN). RTSP has no auth, so only
+    # WebRTC is published on the LAN.
     ports = [
       "100.98.141.25:8971:8971" # web UI + API (authenticated)
       "100.98.141.25:8554:8554" # go2rtc RTSP restream

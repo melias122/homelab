@@ -24,6 +24,7 @@
       ./nextcloud.nix
       ./paradox.nix
       ./restic.nix
+      ./tailnet-guard.nix
       ./timemachine.nix
       ./unifi.nix
       ./vaultwarden.nix
