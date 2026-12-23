@@ -131,6 +131,23 @@ in
   systemd.services."restic-backups-local".serviceConfig.ExecStartPost = "${resticStamp} local";
   systemd.services."restic-backups-b2".serviceConfig.ExecStartPost = "${resticStamp} b2";
 
+  # Box pushes its own backups; the newest snapshot file is the only trace on the server.
+  systemd.services.restic-box-stamp = {
+    script = ''
+      newest=$(${pkgs.findutils}/bin/find /backup/restic-box/repo/snapshots -type f -printf '%Ts\n' | sort -n | tail -n1)
+      [ -n "$newest" ] || exit 0
+      echo "restic_backup_last_success_seconds{repo=\"box\"} $newest" > "${textfileDir}/restic-box.prom.tmp"
+      mv "${textfileDir}/restic-box.prom.tmp" "${textfileDir}/restic-box.prom"
+    '';
+    unitConfig.ConditionPathExists = "/backup/restic-box/repo/snapshots";
+    serviceConfig.Type = "oneshot";
+  };
+
+  systemd.timers.restic-box-stamp = {
+    wantedBy = [ "timers.target" ];
+    timerConfig.OnCalendar = "hourly";
+  };
+
   # A running scrub drops the pool out of the file until it finishes; the
   # staleness alert tolerates that (absent = no data).
   systemd.services.zfs-scrub-stamp = {

@@ -4,11 +4,11 @@ let
   martin-mac = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDwuhSIOGM2vy0OFOku+itsEMqDW0a93MQNg4cjGncub";
   users = [ martin martin-mac ];
 
-  server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILRmr8J+XfTK/i8PbX5dmU7qkld5WlIshbqPj7jVuROO";
-  router = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEYNmUYSnXw65WNWeV3jD5FQG6Gy/kJaREgCRmzd2ER8";
-  router-home = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGWnzFE073jXShRM9Z1DSltsGkTxLgcwisSTxKw2ZjBZ";
+  inherit (import ./hosts.nix) box server router router-home;
 in
 {
+  "restic-box-password.age".publicKeys = users ++ [ box ];
+  "restic-box-ssh.age".publicKeys = users ++ [ box ];
   "restic-password.age".publicKeys = users ++ [ server ];
   "restic-b2-env.age".publicKeys = users ++ [ server ];
   "cf-dns-api-token.age".publicKeys = users ++ [ server ];

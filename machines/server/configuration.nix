@@ -13,6 +13,7 @@
 
       ./apcupsd.nix
       ./avahi.nix
+      ./box-backup.nix
       ./caddy.nix
       ./firefly.nix
       ./frigate.nix

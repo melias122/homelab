@@ -8,7 +8,9 @@ in
   imports =
     [
       ./hardware-configuration.nix
+      ./backup.nix
 
+      ../../services/agenix.nix
       ../../services/docker-rootless.nix
       ../../services/openssh.nix
       ../../services/printer.nix

@@ -105,7 +105,9 @@ over SSH. Consequences worth remembering:
 - Backups: `restic.local` → `/backup/restic` daily, `restic.b2` → Backblaze weekly. Both
   cover `/pool` + `statePaths` in `restic.nix` (state git can't restore, SSH host keys, tailscale);
   only Prometheus is local-only. Live SQLite DBs go in as `/var/backup` dumps. `sanoid` snapshots
-  HA and Nextcloud hourly. Rebuilding the root disk: `docs/server-recovery.md`.
+  HA and Nextcloud hourly. Rebuilding the root disk: `docs/server-recovery.md`. `box` pushes a
+  daily restic backup over its own SFTP account to `/backup/restic-box` (not in B2), restore in
+  `README.md`; `~/code` is deliberately left out.
 - Repo and dashboard text describe what is applied (offsets, pins, workarounds), never
   "checked, nothing to change" results.
 - The repo is public: no personal data (finance, people, phone MACs, home coordinates).
