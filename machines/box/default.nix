@@ -45,6 +45,9 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot/efi";
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  # Disable SubVP/FAMS: a failed phantom plane allocation (fragmented RAM) oopses amdgpu and
+  # freezes the display. Drop once drm/amd#6307 is fixed.
+  boot.kernelParams = [ "amdgpu.dcdebugmask=0x20000" ];
   boot.kernel.sysctl = {
     "vm.swappiness" = 10;
   };
