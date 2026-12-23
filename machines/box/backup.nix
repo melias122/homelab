@@ -37,6 +37,8 @@ in
       "Desktop" "Documents" "Pictures" ".ssh" ".gnupg"
       ".aws" ".cert" ".kaf" ".local/share/keyrings" ".bash_history"
       ".config/Code/User"
+      # Restic saves the symlinks in .claude/skills without following them.
+      ".agents/skills" ".codex/skills"
       ".claude/projects" ".claude/history.jsonl" ".claude/settings.json"
       ".claude/CLAUDE.md" ".claude/skills" ".claude/agents" ".claude/reviews" ".claude/plans"
       ".codex/sessions" ".codex/archived_sessions" ".codex/history.jsonl" ".codex/config.toml"

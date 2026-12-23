@@ -255,9 +255,12 @@ groups:
         annotations:
           summary: "Box has not backed up to the server for over 3 days"
 
-      # The stamps are written only by a successful backup; missing = root disk was lost or no run yet.
+      # The age checks above cannot fire when the timestamp series is missing.
       - alert: ResticBackupStampMissing
-        expr: absent(restic_backup_last_success_seconds{repo="local"}) or absent(restic_backup_last_success_seconds{repo="b2"})
+        expr: >-
+          absent(restic_backup_last_success_seconds{repo="local"})
+          or absent(restic_backup_last_success_seconds{repo="b2"})
+          or absent(restic_backup_last_success_seconds{repo="box"})
         for: 1h
         labels:
           severity: warning
