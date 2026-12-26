@@ -960,6 +960,7 @@ in
       # /api/prometheus, scraped by ./monitoring.nix.
       "prometheus"
 
+      "cast"
       "gree"
       "shelly"
       "hue"

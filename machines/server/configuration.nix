@@ -11,6 +11,7 @@
       ../../services/postfix.nix
       ../../services/upgrade.nix
 
+      ./airconnect.nix
       ./apcupsd.nix
       ./avahi.nix
       ./box-backup.nix
