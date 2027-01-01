@@ -403,7 +403,12 @@ in
     listenAddress = "100.98.141.25";
 
     # Single instance: don't listen for HA cluster gossip on 0.0.0.0:9094.
-    extraFlags = [ "--cluster.listen-address=" ];
+    # Retention must exceed the longest repeat_interval (7d), the default 120h
+    # forgets the sent mail and repeats it early.
+    extraFlags = [
+      "--cluster.listen-address="
+      "--data.retention=240h"
+    ];
 
     configuration = {
       route = {
@@ -423,6 +428,12 @@ in
           }
           # The one mail a planned reboot should produce.
           { matchers = [ "alertname=\"HostRebooted\"" ]; }
+          # Fires for the last two weeks of salt, a daily mail is too much.
+          {
+            matchers = [ "alertname=\"ZmakcovacLowSalt\"" ];
+            repeat_interval = "7d";
+            mute_time_intervals = [ "planned-reboots" ];
+          }
           # Everything else waits; what still fires after the window is sent then.
           { mute_time_intervals = [ "planned-reboots" ]; }
         ];

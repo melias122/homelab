@@ -353,16 +353,32 @@ groups:
           summary: "HA ecowater_cloud has not updated for {{ $value | humanizeDuration }}"
           description: "Check the EcoWater Cloud integration in HA (login, region us)."
 
+      # min/max drop the labels so both conditions are one alert, not two mails.
+      # One failed cloud poll drops the entities for 30 min; without
+      # keep_firing_for each gap mails a resolved and a new firing.
       - alert: ZmakcovacLowSalt
         expr: >-
-          homeassistant_sensor_duration_d{entity="sensor.zmakcovac_days_until_out_of_salt"} < 14
-          or homeassistant_binary_sensor_state{entity="binary_sensor.zmakcovac_low_salt_alert"} == 1
+          min(homeassistant_sensor_duration_d{entity="sensor.zmakcovac_days_until_out_of_salt"}) < 14
+          or max(homeassistant_binary_sensor_state{entity="binary_sensor.zmakcovac_low_salt_alert"}) == 1
         for: 1h
+        keep_firing_for: 2h
         labels:
           severity: warning
         annotations:
           summary: "Zmäkčovač: doplniť soľ"
-          description: "Salt runs out in under 14 days or the softener reports low salt."
+          description: "Salt runs out in under 14 days or the softener reports low salt. The salt level sensor can misread, check the tank first."
+
+      # Hardness set to 1 instead of ~23 (2026-11-30, unnoticed for a month)
+      # stops regenerations. A full charge is under 6000 l at the right setting.
+      - alert: ZmakcovacHardnessTooLow
+        expr: max(homeassistant_sensor_volume_l{entity="sensor.zmakcovac_treated_water_available"}) > 10000
+        for: 1h
+        keep_firing_for: 2h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Zmäkčovač: skontrolovať nastavenie tvrdosti"
+          description: "The softener expects {{ $value | humanize }} l until the next regeneration, so its hardness setting is too low. Basic settings → Hardness."
 
       - alert: ZmakcovacAlarm
         expr: homeassistant_binary_sensor_state{entity=~"binary_sensor.zmakcovac_(error_code|depletion|excessive_water_use|flow_monitor|service_reminder)_alert"} == 1
